@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+neuralhire/.env
+uploads/
+tmp_*.py
+tmp_*.pdf
