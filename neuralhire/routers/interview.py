@@ -2,6 +2,7 @@
 NeuralHire — Candidate Interview Router
 Public token-based interview session endpoints and page route.
 """
+import asyncio
 import os
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, status
@@ -11,6 +12,8 @@ from pydantic import BaseModel, Field
 from ..services.interview_service import (
     append_live_metrics,
     get_interviewee_by_token,
+    queue_face_emotion_frame,
+    queue_voice_ser,
     start_interview_session,
     submit_answer_and_get_next,
 )
@@ -37,6 +40,10 @@ class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=400)
 
 
+class FaceFrameRequest(BaseModel):
+    frame: str = Field(..., min_length=16)
+
+
 @router.get("/interview/{token}", response_class=FileResponse)
 async def interview_page(token: str):
     doc = await get_interviewee_by_token(token)
@@ -49,6 +56,8 @@ async def interview_page(token: str):
 async def start_interview(token: str):
     try:
         data = await start_interview_session(token)
+        # Warm first-question TTS once to reduce first-play latency.
+        asyncio.create_task(asyncio.to_thread(synthesize_speech_bytes, data.get("question", "")))
         return {"success": True, **data}
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -83,8 +92,10 @@ async def transcribe_interview_audio(token: str, audio: UploadFile = File(...)):
         if not doc:
             raise ValueError("Invalid interview link")
         audio_bytes = await audio.read()
+        question_index = int(doc.get("session_current_index") or 0)
+        asyncio.create_task(queue_voice_ser(token, question_index, audio_bytes))
         text = transcribe_audio_bytes(audio_bytes=audio_bytes, filename=audio.filename or "audio.webm")
-        return {"success": True, "text": text}
+        return {"success": True, "text": text, "question_index": question_index}
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
@@ -103,3 +114,17 @@ async def synthesize_interview_question(token: str, payload: TTSRequest):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"TTS failed: {e}")
+
+
+@router.post("/api/v1/interview/{token}/face-frame")
+async def push_face_frame(token: str, payload: FaceFrameRequest):
+    try:
+        doc = await get_interviewee_by_token(token)
+        if not doc:
+            raise ValueError("Invalid interview link")
+        asyncio.create_task(queue_face_emotion_frame(token, payload.frame))
+        return {"success": True}
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Face emotion failed: {e}")

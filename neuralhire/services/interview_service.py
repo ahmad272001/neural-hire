@@ -1,13 +1,18 @@
 """
 NeuralHire — Interview Session Service
-Lightweight interview engine for candidate-side live sessions.
+Voice-first interview flow with OpenAI grading, FER, and SER.
 """
 from __future__ import annotations
 
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from statistics import mean
 from typing import Any
-import re
+import base64
+import json
+import os
+import tempfile
 
 from openai import OpenAI
 
@@ -17,6 +22,8 @@ from ..services.rag_service import get_cv_context_for_interviewee
 
 MAX_QUESTIONS = 5
 _openai_client: OpenAI | None = None
+_executor = ThreadPoolExecutor(max_workers=4)
+_ser_model = None
 
 
 async def get_interviewee_by_token(token: str) -> dict | None:
@@ -28,39 +35,21 @@ def _get_openai_client() -> OpenAI:
     global _openai_client
     if _openai_client is None:
         if not settings.openai_api_key:
-            raise ValueError("OPENAI_API_KEY is missing for interview agent.")
+            raise ValueError("OPENAI_API_KEY is missing for interview grading.")
         _openai_client = OpenAI(api_key=settings.openai_api_key)
     return _openai_client
 
 
-def _fallback_question(doc: dict, question_index: int) -> str:
-    role = doc.get("additional_info") or "this role"
-    name = doc.get("name") or "candidate"
-    seeds = [
-        f"Hi {name}, can you introduce yourself and why you applied for {role}?",
-        f"Tell me about one project in your CV most relevant to {role}.",
-        "What was the toughest challenge in that project and how did you solve it?",
-        "How do you collaborate with a team under pressure?",
-        "Why should this company hire you for this role?",
-    ]
-    return seeds[min(question_index, len(seeds) - 1)]
-
-
-def _build_context_block(chunks: list[str]) -> str:
-    if not chunks:
-        return "No CV context found."
-    return "\n\n".join(f"- {c[:450]}" for c in chunks[:8])
-
-
-def _format_answer_history(answers: list[dict]) -> str:
-    if not answers:
-        return "No previous answers yet."
-    lines = []
-    for a in answers[-4:]:
-        q = a.get("question", "")
-        an = a.get("answer", "")
-        lines.append(f"Q: {q}\nA: {an}")
-    return "\n\n".join(lines)
+def _get_ser_model():
+    global _ser_model
+    if _ser_model is None:
+        from speechbrain.inference.interfaces import foreign_class
+        _ser_model = foreign_class(
+            source="speechbrain/emotion-recognition-wav2vec2-IEMOCAP",
+            pymodule_file="custom_interface.py",
+            classname="CustomEncoderWav2vec2Classifier",
+        )
+    return _ser_model
 
 
 def _seed_questions(doc: dict) -> list[str]:
@@ -74,51 +63,191 @@ def _seed_questions(doc: dict) -> list[str]:
     ]
 
 
-def _extract_score_and_summary(text: str) -> tuple[int, str]:
-    """
-    Parse a model response in the format:
-    SCORE: <0-100>
-    SUMMARY: <text>
-    """
-    content = (text or "").strip()
-    m = re.search(r"SCORE\s*:\s*(\d{1,3})", content, flags=re.IGNORECASE)
-    score = int(m.group(1)) if m else 60
-    score = max(0, min(100, score))
-    sm = re.search(r"SUMMARY\s*:\s*(.+)", content, flags=re.IGNORECASE | re.DOTALL)
-    summary = sm.group(1).strip() if sm else content[:350]
-    return score, summary[:800]
+def _build_context_block(chunks: list[str]) -> str:
+    if not chunks:
+        return "No CV context found."
+    return "\n\n".join(f"- {c[:500]}" for c in chunks[:10])
 
 
-def _llm_score_answers(doc: dict, cv_chunks: list[str], answers: list[dict]) -> tuple[int, str]:
-    if not answers:
-        return 40, "Candidate did not provide enough answers for evaluation."
+def _safe_json(text: str) -> dict[str, Any]:
+    raw = (text or "").strip()
     try:
-        client = _get_openai_client()
-        role = doc.get("additional_info") or "the target role"
-        prompt = (
-            "You are an interview evaluator.\n"
-            f"Role: {role}\n\n"
-            "CV context:\n"
-            f"{_build_context_block(cv_chunks)}\n\n"
-            "Interview Q/A:\n"
-            f"{_format_answer_history(answers)}\n\n"
-            "Evaluate answer quality, relevance to CV, clarity, and confidence.\n"
-            "Return strict format:\n"
-            "SCORE: <0-100>\n"
-            "SUMMARY: <2-4 concise sentences>"
-        )
-        resp = client.chat.completions.create(
-            model=settings.interview_agent_model,
-            temperature=0.2,
-            messages=[
-                {"role": "system", "content": "You are strict and concise in evaluation."},
-                {"role": "user", "content": prompt},
-            ],
-        )
-        text = (resp.choices[0].message.content if resp.choices else "") or ""
-        return _extract_score_and_summary(text)
+        return json.loads(raw)
     except Exception:
-        return 65, "Interview completed with moderate quality responses. Manual review is recommended."
+        pass
+    start = raw.find("{")
+    end = raw.rfind("}")
+    if start >= 0 and end > start:
+        try:
+            return json.loads(raw[start : end + 1])
+        except Exception:
+            return {}
+    return {}
+
+
+def _is_transcript_usable(text: str) -> tuple[bool, str]:
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return False, "No speech detected clearly."
+    words = [w for w in cleaned.split() if w.strip()]
+    if len(words) < 3:
+        return False, "Answer is too short or unclear."
+
+    alpha_chars = sum(1 for c in cleaned if c.isalpha())
+    total_chars = max(1, len(cleaned))
+    alpha_ratio = alpha_chars / total_chars
+    if alpha_ratio < 0.55:
+        return False, "Background noise is too high."
+
+    unique_words = len(set(w.lower() for w in words))
+    diversity = unique_words / max(1, len(words))
+    if len(words) >= 6 and diversity < 0.35:
+        return False, "Speech was repetitive or not clear enough."
+
+    return True, ""
+
+
+def _grade_answer_and_generate_next(
+    *,
+    role: str,
+    cv_chunks: list[str],
+    current_question: str,
+    transcript: str,
+) -> dict[str, Any]:
+    client = _get_openai_client()
+    prompt = (
+        "You are a strict interview grader.\n"
+        "Use CV context and candidate transcript.\n"
+        "Return strict JSON only with keys:\n"
+        "{"
+        '"knowledge_score": <0-100 int>, '
+        '"reasoning": "<short reason>", '
+        '"next_question": "<follow-up based on weak areas and cv>"'
+        "}\n\n"
+        f"Role: {role}\n\n"
+        f"Current question:\n{current_question}\n\n"
+        f"Candidate transcript:\n{transcript}\n\n"
+        f"CV context:\n{_build_context_block(cv_chunks)}\n"
+    )
+    resp = client.chat.completions.create(
+        model="gpt-4o-mini",
+        temperature=0.2,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": "Return only valid compact JSON."},
+            {"role": "user", "content": prompt},
+        ],
+    )
+    content = (resp.choices[0].message.content if resp.choices else "") or ""
+    parsed = _safe_json(content)
+    score = int(parsed.get("knowledge_score", 60))
+    score = max(0, min(100, score))
+    reasoning = str(parsed.get("reasoning") or "Reasoning unavailable.")[:800]
+    next_question = str(parsed.get("next_question") or "Can you share one concrete example from your CV?")[:280]
+    return {"knowledge_score": score, "reasoning": reasoning, "next_question": next_question}
+
+
+def _analyze_face_emotion(frame_b64: str) -> dict[str, Any] | None:
+    try:
+        import cv2
+        import numpy as np
+        from deepface import DeepFace
+        raw_frame = frame_b64
+        if "," in frame_b64:
+            frame_b64 = frame_b64.split(",", 1)[1]
+        img_data = base64.b64decode(frame_b64)
+        arr = np.frombuffer(img_data, dtype=np.uint8)
+        frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if frame is None:
+            return None
+        result = DeepFace.analyze(frame, actions=["emotion"], enforce_detection=False, detector_backend="opencv")
+        item = result[0] if isinstance(result, list) else result
+        now = datetime.utcnow()
+        capture_sample = (now.second % 5 == 0) and (now.microsecond < 300000)
+        return {
+            "timestamp": now.isoformat(),
+            "dominant_emotion": item.get("dominant_emotion", "neutral"),
+            "emotion_scores": item.get("emotion", {}),
+            "image": raw_frame if capture_sample else None,
+        }
+    except Exception:
+        return None
+
+
+def _to_bson_safe(value: Any) -> Any:
+    """
+    Convert numpy scalars/containers to plain Python types for MongoDB.
+    """
+    if isinstance(value, dict):
+        return {str(k): _to_bson_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_to_bson_safe(v) for v in value]
+    if isinstance(value, tuple):
+        return [_to_bson_safe(v) for v in value]
+    try:
+        import numpy as np
+        if isinstance(value, np.generic):
+            return value.item()
+    except Exception:
+        pass
+    return value
+
+
+def _analyze_voice_emotion(audio_bytes: bytes) -> dict[str, Any]:
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
+            f.write(audio_bytes)
+            tmp_path = f.name
+        model = _get_ser_model()
+        out_prob, score, idx, text_lab = model.classify_file(tmp_path)
+        label = str(text_lab[0]) if text_lab else "neutral"
+        confidence = float(score[0]) if hasattr(score, "__len__") else float(score)
+        stress_markers = {"angry", "frustrated", "fear", "sad"}
+        arousal_proxy = min(1.0, max(0.0, confidence if label.lower() in stress_markers else 1.0 - confidence))
+        return {"predicted_emotion": label, "confidence": confidence, "arousal_proxy": arousal_proxy}
+    except Exception:
+        return {"predicted_emotion": "neutral", "confidence": 0.0, "arousal_proxy": 0.5}
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+
+def _compute_face_engagement(frames: list[dict[str, Any]]) -> int:
+    if not frames:
+        return 50
+    negative = {"sad", "angry", "fear", "disgust"}
+    positive = {"happy", "surprise", "neutral"}
+    pos = sum(1 for f in frames if str(f.get("dominant_emotion", "")).lower() in positive)
+    neg = sum(1 for f in frames if str(f.get("dominant_emotion", "")).lower() in negative)
+    score = ((pos - neg) / max(1, len(frames)) + 1.0) * 50.0
+    return max(0, min(100, round(score)))
+
+
+def _compute_voice_emotion_score(results: list[dict[str, Any]]) -> int:
+    if not results:
+        return 50
+    arousal = [float(r.get("arousal_proxy", 0.5)) for r in results]
+    stability = 1.0 - min(1.0, (max(arousal) - min(arousal)))
+    stress_penalty = mean(arousal)
+    score = (stability * 70.0) + ((1.0 - stress_penalty) * 30.0)
+    return max(0, min(100, round(score)))
+
+
+def _emotion_distribution(frames: list[dict[str, Any]]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for f in frames:
+        emo = str(f.get("dominant_emotion", "unknown")).lower()
+        out[emo] = out.get(emo, 0) + 1
+    return out
+
+
+def _voice_distribution(results: list[dict[str, Any]]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for r in results:
+        emo = str(r.get("predicted_emotion", "unknown")).lower()
+        out[emo] = out.get(emo, 0) + 1
+    return out
 
 
 async def start_interview_session(token: str) -> dict[str, Any]:
@@ -126,12 +255,11 @@ async def start_interview_session(token: str) -> dict[str, Any]:
     doc = await get_interviewee_by_token(token)
     if not doc:
         raise ValueError("Invalid interview link")
-
     if doc.get("status") in {"completed", "failed"}:
         raise ValueError("This interview session is no longer active")
 
     interviewee_id = str(doc["_id"])
-    cv_chunks = get_cv_context_for_interviewee(interviewee_id, limit=8)
+    cv_chunks = get_cv_context_for_interviewee(interviewee_id, limit=10)
     questions = _seed_questions(doc)
     now = datetime.utcnow()
     await db.interviewees.update_one(
@@ -146,8 +274,9 @@ async def start_interview_session(token: str) -> dict[str, Any]:
                 "session_answers": [],
                 "session_cv_context": cv_chunks,
                 "session_mode": "voice_rag_agent",
-                "emotion_data": {"frames": []},
-                "voice_data": {"samples": []},
+                "emotion_data": {"timeline": []},
+                "voice_data": {"ser_results": []},
+                "score_report": None,
             }
         },
     )
@@ -184,6 +313,42 @@ async def append_live_metrics(token: str, face_visible: bool, voice_energy: floa
     )
 
 
+async def queue_face_emotion_frame(token: str, frame_b64: str) -> None:
+    try:
+        db = get_db()
+        doc = await get_interviewee_by_token(token)
+        if not doc:
+            return
+        result = await asyncio.get_running_loop().run_in_executor(_executor, _analyze_face_emotion, frame_b64)
+        if not result:
+            return
+        safe_result = _to_bson_safe(result)
+        await db.interviewees.update_one(
+            {"_id": doc["_id"]},
+            {"$push": {"emotion_data.timeline": safe_result}, "$set": {"updated_at": datetime.utcnow()}},
+        )
+    except Exception as e:
+        print(f"[WARN] face frame storage skipped: {e}")
+
+
+async def queue_voice_ser(token: str, question_index: int, audio_bytes: bytes) -> None:
+    try:
+        db = get_db()
+        doc = await get_interviewee_by_token(token)
+        if not doc:
+            return
+        result = await asyncio.get_running_loop().run_in_executor(_executor, _analyze_voice_emotion, audio_bytes)
+        result["question_index"] = int(question_index)
+        result["timestamp"] = datetime.utcnow().isoformat()
+        safe_result = _to_bson_safe(result)
+        await db.interviewees.update_one(
+            {"_id": doc["_id"]},
+            {"$push": {"voice_data.ser_results": safe_result}, "$set": {"updated_at": datetime.utcnow()}},
+        )
+    except Exception as e:
+        print(f"[WARN] SER storage skipped: {e}")
+
+
 async def submit_answer_and_get_next(
     token: str,
     answer_text: str,
@@ -193,64 +358,141 @@ async def submit_answer_and_get_next(
     if not doc:
         raise ValueError("Invalid interview link")
 
-    questions = doc.get("session_questions") or _seed_questions(doc)
+    questions = (doc.get("session_questions") or _seed_questions(doc))[:]
     current_idx = int(doc.get("session_current_index") or 0)
     capped_idx = min(current_idx, len(questions) - 1)
+    current_question = questions[capped_idx]
+    role = doc.get("additional_info") or "this role"
+    cv_chunks = doc.get("session_cv_context") or []
+    transcript_ok, transcript_reason = _is_transcript_usable(answer_text)
+    if not transcript_ok:
+        return {
+            "completed": False,
+            "retry_required": True,
+            "retry_message": f"I could not understand clearly: {transcript_reason} Please answer again in a clear voice.",
+            "question_index": capped_idx,
+            "question": current_question,
+            "total_questions": MAX_QUESTIONS,
+        }
+
+    try:
+        llm = await asyncio.get_running_loop().run_in_executor(
+            _executor,
+            lambda: _grade_answer_and_generate_next(
+                role=role,
+                cv_chunks=cv_chunks,
+                current_question=current_question,
+                transcript=answer_text.strip(),
+            ),
+        )
+    except Exception:
+        llm = {
+            "knowledge_score": 60,
+            "reasoning": "Fallback scoring applied because grading call failed.",
+            "next_question": "Can you describe another project relevant to this role?",
+        }
 
     answer_doc = {
         "question_index": capped_idx,
-        "question": questions[capped_idx],
+        "question": current_question,
         "answer": answer_text.strip(),
         "answered_at": datetime.utcnow().isoformat(),
+        "knowledge_score": llm["knowledge_score"],
+        "reasoning": llm["reasoning"],
     }
 
     next_idx = capped_idx + 1
     is_complete = next_idx >= MAX_QUESTIONS
+    if not is_complete:
+        if len(questions) <= next_idx:
+            questions.append(llm["next_question"])
+        else:
+            questions[next_idx] = llm["next_question"]
 
-    update_payload: dict[str, Any] = {
-        "$push": {"session_answers": answer_doc},
-        "$set": {
-            "session_current_index": next_idx,
-            "updated_at": datetime.utcnow(),
+    await db.interviewees.update_one(
+        {"_id": doc["_id"]},
+        {
+            "$push": {"session_answers": answer_doc},
+            "$set": {
+                "session_current_index": next_idx,
+                "session_questions": questions,
+                "updated_at": datetime.utcnow(),
+            },
         },
-    }
+    )
 
-    if is_complete:
-        updated_doc = await get_interviewee_by_token(token)
-        emotion_frames = (((updated_doc or {}).get("emotion_data") or {}).get("frames") or [])
-        voice_samples = (((updated_doc or {}).get("voice_data") or {}).get("samples") or [])
-        all_answers = ((updated_doc or {}).get("session_answers") or []) + [answer_doc]
-        cv_chunks = (updated_doc or {}).get("session_cv_context") or []
+    if not is_complete:
+        return {
+            "completed": False,
+            "question_index": next_idx,
+            "question": questions[next_idx],
+            "total_questions": MAX_QUESTIONS,
+            "knowledge_score": llm["knowledge_score"],
+            "reasoning": llm["reasoning"],
+        }
 
-        visible_rate = (
-            round((sum(1 for f in emotion_frames if f.get("face_visible")) / len(emotion_frames)) * 100)
-            if emotion_frames else 0
-        )
-        avg_voice_energy = mean([float(v.get("energy", 0.0)) for v in voice_samples]) if voice_samples else 0.0
-        voice_score = max(0, min(100, round(avg_voice_energy * 150)))
-        llm_score, llm_summary = _llm_score_answers(doc, cv_chunks, all_answers)
-        ai_score = round((llm_score * 0.7) + (voice_score * 0.2) + (visible_rate * 0.1))
+    updated = await get_interviewee_by_token(token)
+    all_answers = (updated or {}).get("session_answers") or []
+    per_answer_scores = [int(a.get("knowledge_score", 0)) for a in all_answers]
+    knowledge_score = round(mean(per_answer_scores)) if per_answer_scores else 0
+    face_timeline = (((updated or {}).get("emotion_data") or {}).get("timeline") or [])
+    ser_results = (((updated or {}).get("voice_data") or {}).get("ser_results") or [])
+    face_engagement_score = _compute_face_engagement(face_timeline)
+    voice_emotion_score = _compute_voice_emotion_score(ser_results)
+    final_score = round((knowledge_score * 0.6) + (face_engagement_score * 0.2) + (voice_emotion_score * 0.2))
+    recommendation = "Strong" if final_score >= 75 else "Average" if final_score >= 50 else "Weak"
+    face_samples = [f for f in face_timeline if f.get("image")]
+    arousal_vals = [float(r.get("arousal_proxy", 0.5)) for r in ser_results]
+    voice_conf_vals = [float(r.get("confidence", 0.0)) for r in ser_results]
 
-        dominant = "engaged" if visible_rate >= 70 else "neutral" if visible_rate >= 40 else "distracted"
-        update_payload["$set"].update({
-            "status": "completed",
-            "completed_at": datetime.utcnow(),
-            "ai_score": ai_score,
-            "voice_score": voice_score,
-            "emotion_dominant": dominant,
-            "summary": llm_summary,
+    per_answer_breakdown = []
+    for a in all_answers:
+        q_idx = int(a.get("question_index", -1))
+        ser_for_answer = [r for r in ser_results if int(r.get("question_index", -2)) == q_idx]
+        per_answer_breakdown.append({
+            "question_index": q_idx,
+            "question": a.get("question"),
+            "transcript": a.get("answer"),
+            "knowledge_score": a.get("knowledge_score"),
+            "reasoning": a.get("reasoning"),
+            "voice_emotion": ser_for_answer[0] if ser_for_answer else None,
         })
-    else:
-        next_question = questions[next_idx]
 
-    await db.interviewees.update_one({"_id": doc["_id"]}, update_payload)
-
-    if is_complete:
-        return {"completed": True, "message": "Interview completed successfully."}
-
-    return {
-        "completed": False,
-        "question_index": next_idx,
-        "question": next_question,
-        "total_questions": MAX_QUESTIONS,
+    report = {
+        "knowledge_score": knowledge_score,
+        "face_engagement_score": face_engagement_score,
+        "voice_emotion_score": voice_emotion_score,
+        "final_score": final_score,
+        "per_answer_breakdown": per_answer_breakdown,
+        "face_report": {
+            "timeline_count": len(face_timeline),
+            "emotion_distribution": _emotion_distribution(face_timeline),
+            "sample_images": face_samples[-6:],
+        },
+        "voice_report": {
+            "samples_count": len(ser_results),
+            "emotion_distribution": _voice_distribution(ser_results),
+            "avg_confidence": round(mean(voice_conf_vals), 4) if voice_conf_vals else 0.0,
+            "avg_arousal_proxy": round(mean(arousal_vals), 4) if arousal_vals else 0.0,
+            "arousal_min": round(min(arousal_vals), 4) if arousal_vals else 0.0,
+            "arousal_max": round(max(arousal_vals), 4) if arousal_vals else 0.0,
+            "per_answer_ser": ser_results,
+        },
+        "recommendation": recommendation,
     }
+    await db.interviewees.update_one(
+        {"_id": doc["_id"]},
+        {
+            "$set": {
+                "status": "completed",
+                "completed_at": datetime.utcnow(),
+                "ai_score": final_score,
+                "voice_score": voice_emotion_score,
+                "emotion_dominant": "engaged" if face_engagement_score >= 60 else "neutral",
+                "summary": f"Recommendation: {recommendation}. Knowledge {knowledge_score}, face {face_engagement_score}, voice {voice_emotion_score}.",
+                "score_report": report,
+                "updated_at": datetime.utcnow(),
+            }
+        },
+    )
+    return {"completed": True, "message": "Interview completed successfully.", "report": report}

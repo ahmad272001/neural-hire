@@ -319,6 +319,73 @@
         } catch (err) { console.error('[NeuralHire] loadStats error:', err); }
       }
 
+      function showInterviewReport(item) {
+        const report = item && item.score_report ? item.score_report : null;
+        if (!report) {
+          alert('No detailed report available yet.');
+          return;
+        }
+        const face = report.face_report || {};
+        const voice = report.voice_report || {};
+        const samples = (face.sample_images || []).slice(-6);
+        const modalId = 'nh-report-modal';
+        let modal = document.getElementById(modalId);
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = modalId;
+          modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;';
+          modal.innerHTML = `
+            <div style="width:min(980px,96vw);max-height:92vh;overflow:auto;background:#0b0b10;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:18px;color:#f5f5f7;font-family:DM Sans,sans-serif;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;font-family:Syne,sans-serif;">Interview Detailed Report</h3>
+                <button id="nh-report-close" style="border:1px solid rgba(255,255,255,.2);background:transparent;color:#f5f5f7;border-radius:8px;padding:6px 10px;cursor:pointer;">Close</button>
+              </div>
+              <div id="nh-report-content"></div>
+            </div>`;
+          document.body.appendChild(modal);
+          modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+          modal.querySelector('#nh-report-close').addEventListener('click', () => { modal.style.display = 'none'; });
+        }
+        const content = modal.querySelector('#nh-report-content');
+        const sampleImgsHtml = samples.length
+          ? samples.map((s) => `<img src="${s.image}" style="width:150px;height:110px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.14);margin:4px;" />`).join('')
+          : '<div style="color:#9CA3AF">No face image samples captured yet.</div>';
+        const perAnswer = (report.per_answer_breakdown || []).map((a) => {
+          const ser = a.voice_emotion || {};
+          return `<div style="padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:8px;margin-top:8px;">
+            <div style="font-weight:600;">Q${(a.question_index || 0) + 1}: ${a.question || ''}</div>
+            <div style="font-size:12px;color:#9CA3AF;margin-top:4px;">Transcript: ${a.transcript || '—'}</div>
+            <div style="font-size:12px;margin-top:6px;">Knowledge: ${a.knowledge_score ?? '—'} | Voice emotion: ${ser.predicted_emotion || '—'} (${ser.confidence != null ? Number(ser.confidence).toFixed(2) : '—'})</div>
+            <div style="font-size:12px;color:#c7c7c7;margin-top:4px;">Reasoning: ${a.reasoning || '—'}</div>
+          </div>`;
+        }).join('');
+        content.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;">
+            <div><div style="font-size:11px;color:#9CA3AF">Final</div><div style="font-size:22px;font-weight:700">${report.final_score ?? '—'}</div></div>
+            <div><div style="font-size:11px;color:#9CA3AF">Knowledge</div><div style="font-size:22px;font-weight:700">${report.knowledge_score ?? '—'}</div></div>
+            <div><div style="font-size:11px;color:#9CA3AF">Face</div><div style="font-size:22px;font-weight:700">${report.face_engagement_score ?? '—'}</div></div>
+            <div><div style="font-size:11px;color:#9CA3AF">Voice</div><div style="font-size:22px;font-weight:700">${report.voice_emotion_score ?? '—'}</div></div>
+          </div>
+          <div style="margin-top:10px;font-size:13px;">Recommendation: <b>${report.recommendation || '—'}</b></div>
+          <div style="margin-top:14px;">
+            <h4 style="margin:0 0 8px 0;font-family:Syne,sans-serif;font-size:15px;">Face Emotion Report</h4>
+            <div style="font-size:12px;color:#c7c7c7">Timeline points: ${face.timeline_count || 0}</div>
+            <div style="font-size:12px;color:#c7c7c7">Distribution: ${JSON.stringify(face.emotion_distribution || {})}</div>
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;">${sampleImgsHtml}</div>
+          </div>
+          <div style="margin-top:14px;">
+            <h4 style="margin:0 0 8px 0;font-family:Syne,sans-serif;font-size:15px;">Voice Emotion Report</h4>
+            <div style="font-size:12px;color:#c7c7c7">Samples: ${voice.samples_count || 0} | Avg confidence: ${voice.avg_confidence ?? 0} | Avg arousal: ${voice.avg_arousal_proxy ?? 0}</div>
+            <div style="font-size:12px;color:#c7c7c7">Distribution: ${JSON.stringify(voice.emotion_distribution || {})}</div>
+          </div>
+          <div style="margin-top:14px;">
+            <h4 style="margin:0 0 8px 0;font-family:Syne,sans-serif;font-size:15px;">Per-answer Breakdown</h4>
+            ${perAnswer || '<div style="color:#9CA3AF">No answer breakdown available.</div>'}
+          </div>
+        `;
+        modal.style.display = 'flex';
+      }
+
       function renderIntervieweeRows(items) {
         const tbody = document.getElementById('dashTableBody');
         if (!tbody) return;
@@ -332,7 +399,8 @@
           const name = item.name || '—';
           const email = item.email || '';
           const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-          const score = item.ai_score != null ? item.ai_score : '—';
+          const report = item.score_report || null;
+          const score = report && report.final_score != null ? report.final_score : (item.ai_score != null ? item.ai_score : '—');
           const source = item.additional_info || 'API';
           const row = document.createElement('tr');
           row.dataset.status = status;
@@ -345,10 +413,17 @@
             <td>${source}</td>
             <td><span class="badge badge-${status}" style="font-size:10px">${status.replace('_', ' ').toUpperCase()}</span></td>
             <td>${score}</td>
-            <td>${status === 'completed'
-              ? `<button class="btn btn-xs btn-primary" onclick='alert(${JSON.stringify((item.session_answers || []).map(a => `Q: ${a.question}\nA: ${a.answer}`).join('\n\n') || 'No answers saved')})'>View Answers</button>`
-              : `<a href="${item.interview_link || '#'}" style="font-size:11px;color:var(--accent-ice,#4FC3F7)">Interview Link</a>`}
-            </td>`;
+            <td class="action-cell"></td>`;
+          const actionCell = row.querySelector('.action-cell');
+          if (status === 'completed') {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-xs btn-primary';
+            btn.textContent = 'View Report';
+            btn.addEventListener('click', () => showInterviewReport(item));
+            actionCell.appendChild(btn);
+          } else {
+            actionCell.innerHTML = `<a href="${item.interview_link || '#'}" style="font-size:11px;color:var(--accent-ice,#4FC3F7)">Interview Link</a>`;
+          }
           tbody.appendChild(row);
         }
       }
@@ -475,8 +550,9 @@
           const email = item.email || '';
           const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
           const status = item.status || 'queued';
-          const score = item.ai_score;
-          const emotion = item.emotion_dominant || '—';
+          const report = item.score_report || null;
+          const score = report && report.final_score != null ? report.final_score : item.ai_score;
+          const emotion = report ? `face:${report.face_engagement_score} voice:${report.voice_emotion_score}` : (item.emotion_dominant || '—');
           const badgeMap = { completed: 'badge-completed', scheduled: 'badge-scheduled', in_progress: 'badge-progress', queued: 'badge-queued', failed: 'badge-failed' };
           return `<tr data-status="${status}" data-name="${name.toLowerCase()}">
             <td><div class="td-name"><div class="row-avatar" style="background:rgba(79,195,247,0.18);color:var(--accent-ice)">${initials}</div><div class="name-block"><div class="name">${name}</div><div class="sub">${email}</div></div></div></td>
@@ -486,9 +562,15 @@
             <td>${emotion}</td>
             <td>${score != null ? score : '—'}</td>
             <td><span class="badge ${badgeMap[status] || 'badge-queued'}">${status.replace('_', ' ')}</span></td>
-            <td>${status === 'completed' ? '<button class="btn btn-primary btn-xs">Completed</button>' : '<span style="color:var(--text-dim)">—</span>'}</td>
+            <td>${status === 'completed' ? `<button class="btn btn-primary btn-xs view-report-btn" data-interview-id="${item._id}">View Report</button>` : '<span style="color:var(--text-dim)">—</span>'}</td>
           </tr>`;
         }).join('');
+        tbody.querySelectorAll('.view-report-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = items.find((it) => String(it._id) === String(btn.dataset.interviewId));
+            showInterviewReport(item);
+          });
+        });
       }
 
       window.filterDash = function (btn, status) {
