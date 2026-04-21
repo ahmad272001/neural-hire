@@ -56,3 +56,9 @@ async def dashboard():
     JS immediately redirects to /signin.
     """
     return _template("company_dashboard.html")
+
+
+@router.get("/playback", response_class=FileResponse)
+async def playback():
+    """Interview session playback screen."""
+    return _template("session_playback.html")

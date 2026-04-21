@@ -1,14 +1,3 @@
-"""
-NeuralHire — FastAPI Application Entry Point
-Router-based architecture, MongoDB via Motor (async).
-
-Run:
-    uvicorn neuralhire.main:app --reload --port 8000
-
-Docs:
-    http://localhost:8000/docs   (Swagger UI)
-    http://localhost:8000/redoc  (ReDoc)
-"""
 import os
 from contextlib import asynccontextmanager
 
@@ -67,11 +56,11 @@ if os.path.isdir(_STATIC_DIR):
 
 
 # ── Routers ───────────────────────────────────────────────────────────────────
-app.include_router(company.router)     # page routes: /, /signin, /signup, /dashboard
-app.include_router(auth.router)        # /api/v1/auth/*
-app.include_router(ingest.router)      # /api/v1/ingest
-app.include_router(dashboard.router)   # /api/v1/dashboard/*
-app.include_router(interview.router)   # /interview/{token}, /api/v1/interview/*
+app.include_router(company.router)    
+app.include_router(auth.router)       
+app.include_router(ingest.router)     
+app.include_router(dashboard.router)   
+app.include_router(interview.router)   
 
 
 # ── Health check ──────────────────────────────────────────────────────────────

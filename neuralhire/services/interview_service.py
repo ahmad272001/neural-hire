@@ -24,6 +24,74 @@ MAX_QUESTIONS = 5
 _openai_client: OpenAI | None = None
 _executor = ThreadPoolExecutor(max_workers=4)
 _ser_model = None
+_ASSETS_ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "playback_assets")
+
+
+def _ensure_dir(path: str) -> None:
+    os.makedirs(path, exist_ok=True)
+
+
+def _slug_ts(ts: str) -> str:
+    return (ts or datetime.utcnow().isoformat()).replace(":", "-").replace(".", "-")
+
+
+def _write_face_asset(interviewee_id: str, frame_b64: str, ts: str) -> str | None:
+    try:
+        raw = frame_b64.split(",", 1)[1] if "," in frame_b64 else frame_b64
+        img_data = base64.b64decode(raw)
+        rel_dir = os.path.join("playback_assets", interviewee_id, "face")
+        abs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", rel_dir.replace("/", os.sep))
+        _ensure_dir(abs_dir)
+        filename = f"face_{_slug_ts(ts)}.jpg"
+        abs_path = os.path.join(abs_dir, filename)
+        with open(abs_path, "wb") as f:
+            f.write(img_data)
+        return f"/static/{rel_dir}/{filename}".replace("\\", "/")
+    except Exception:
+        return None
+
+
+def _write_voice_assets(interviewee_id: str, question_index: int, audio_bytes: bytes, ts: str, emotion: str, confidence: float, arousal: float) -> tuple[str | None, str | None]:
+    try:
+        rel_dir = os.path.join("playback_assets", interviewee_id, "voice")
+        abs_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", rel_dir.replace("/", os.sep))
+        _ensure_dir(abs_dir)
+        stem = f"q{int(question_index)}_{_slug_ts(ts)}"
+        audio_name = f"{stem}.webm"
+        svg_name = f"{stem}.svg"
+
+        audio_abs = os.path.join(abs_dir, audio_name)
+        with open(audio_abs, "wb") as f:
+            f.write(audio_bytes)
+
+        conf_pct = max(0.0, min(100.0, float(confidence) * 100.0))
+        arousal_pct = max(0.0, min(100.0, float(arousal) * 100.0))
+        bars = []
+        for i in range(24):
+            base = 16 + ((i * 11) % 52)
+            mod = int((conf_pct * 0.28) + (arousal_pct * 0.22))
+            h = max(8, min(84, base + mod - (i % 5) * 3))
+            x = 10 + i * 8
+            y = 96 - h
+            bars.append(f'<rect x="{x}" y="{y}" width="5" height="{h}" rx="2" fill="rgba(79,195,247,0.72)" />')
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="110" viewBox="0 0 220 110">'
+            '<rect x="0" y="0" width="220" height="110" rx="10" fill="rgba(10,10,15,0.94)" />'
+            '<text x="10" y="18" fill="rgba(245,245,247,0.92)" font-family="DM Sans, sans-serif" font-size="11">'
+            f'Voice Signal • {emotion} • conf {conf_pct:.1f}% • arousal {arousal_pct:.1f}%'
+            '</text>'
+            + "".join(bars)
+            + "</svg>"
+        )
+        svg_abs = os.path.join(abs_dir, svg_name)
+        with open(svg_abs, "w", encoding="utf-8") as f:
+            f.write(svg)
+
+        audio_url = f"/static/{rel_dir}/{audio_name}".replace("\\", "/")
+        image_url = f"/static/{rel_dir}/{svg_name}".replace("\\", "/")
+        return audio_url, image_url
+    except Exception:
+        return None, None
 
 
 async def get_interviewee_by_token(token: str) -> dict | None:
@@ -259,6 +327,9 @@ async def start_interview_session(token: str) -> dict[str, Any]:
         raise ValueError("This interview session is no longer active")
 
     interviewee_id = str(doc["_id"])
+    _ensure_dir(_ASSETS_ROOT)
+    _ensure_dir(os.path.join(_ASSETS_ROOT, interviewee_id, "face"))
+    _ensure_dir(os.path.join(_ASSETS_ROOT, interviewee_id, "voice"))
     cv_chunks = get_cv_context_for_interviewee(interviewee_id, limit=10)
     questions = _seed_questions(doc)
     now = datetime.utcnow()
@@ -322,6 +393,11 @@ async def queue_face_emotion_frame(token: str, frame_b64: str) -> None:
         result = await asyncio.get_running_loop().run_in_executor(_executor, _analyze_face_emotion, frame_b64)
         if not result:
             return
+        ts = str(result.get("timestamp") or datetime.utcnow().isoformat())
+        image_url = _write_face_asset(str(doc["_id"]), frame_b64, ts)
+        if image_url:
+            result["image_url"] = image_url
+            result["image"] = image_url
         safe_result = _to_bson_safe(result)
         await db.interviewees.update_one(
             {"_id": doc["_id"]},
@@ -340,6 +416,19 @@ async def queue_voice_ser(token: str, question_index: int, audio_bytes: bytes) -
         result = await asyncio.get_running_loop().run_in_executor(_executor, _analyze_voice_emotion, audio_bytes)
         result["question_index"] = int(question_index)
         result["timestamp"] = datetime.utcnow().isoformat()
+        audio_url, signal_image_url = _write_voice_assets(
+            str(doc["_id"]),
+            int(question_index),
+            audio_bytes,
+            str(result["timestamp"]),
+            str(result.get("predicted_emotion", "neutral")),
+            float(result.get("confidence", 0.0)),
+            float(result.get("arousal_proxy", 0.5)),
+        )
+        if audio_url:
+            result["audio_url"] = audio_url
+        if signal_image_url:
+            result["signal_image_url"] = signal_image_url
         safe_result = _to_bson_safe(result)
         await db.interviewees.update_one(
             {"_id": doc["_id"]},

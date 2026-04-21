@@ -1,12 +1,5 @@
-"""
-NeuralHire — Configuration
-Loads all settings from .env file via pydantic-settings.
-
-IMPORTANT: The .env file lives at neuralhire/.env (same folder as this file).
-We resolve it with an absolute path so settings load correctly regardless of
-the working directory uvicorn is started from.
-"""
 import os
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 # Absolute path to the .env next to this file (neuralhire/.env)
@@ -15,11 +8,11 @@ _ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 
 class Settings(BaseSettings):
     # ── Database ──────────────────────────────────────────────────
-    mongodb_url: str = "mongodb://localhost:27017"
+    mongodb_url: str = Field(..., description="MongoDB connection URI")
     db_name: str = "neuralhire"
 
     # ── JWT ───────────────────────────────────────────────────────
-    jwt_secret: str = "neuralhire-dev-secret-change-in-production"
+    jwt_secret: str = Field(..., description="JWT signing secret")
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440  # 24 hours
 
@@ -42,18 +35,16 @@ class Settings(BaseSettings):
     cv_upload_dir: str = "uploads/cvs"
 
     # ── Qdrant / RAG ──────────────────────────────────────────────
-    qdrant_url: str = ""
+    qdrant_url: str = Field(..., description="Qdrant cluster URL")
     qdrant_api_key: str = ""
-    qdrant_collection: str = "interview_cvs"
-    qdrant_vector_size: int = 384
+    qdrant_collection: str = Field(..., description="Qdrant collection name")
+    qdrant_vector_size: int = 1536
     qdrant_distance: str = "Cosine"
-    embedding_model_name: str = "all-MiniLM-L6-v2"
+    embedding_model_name: str = "text-embedding-3-small"
     openai_api_key: str = ""
     interview_agent_model: str = "gpt-4o-mini"
-    stt_model: str = "gpt-4o-mini-transcribe"
-    tts_model: str = "gpt-4o-mini-tts"
-    tts_voice: str = "alloy"
-    tts_provider: str = "openai"  # openai | elevenlabs
+    stt_model: str = "scribe_v1"
+    tts_model: str = "eleven_multilingual_v2"
     elevenlabs_api_key: str = ""
     elevenlabs_voice_id: str = "EXAVITQu4vr4xnSDxMaL"
 

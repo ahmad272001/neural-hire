@@ -333,7 +333,7 @@ button {
 .term-tab {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.2);
+    color: var(--text-dim);
     margin-left: 8px;
 }
 
@@ -389,7 +389,7 @@ button {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     line-height: 2.2;
-    color: rgba(255, 255, 255, 0.28);
+    color: var(--text-secondary);
 }
 
 .feature-list .ck {
@@ -734,6 +734,11 @@ button {
 .btn-google:hover {
     background: rgba(255, 255, 255, 0.02);
     border-color: rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="light"] .btn-google:hover {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.22);
 }
 
 .google-icon {

@@ -22,7 +22,7 @@ def transcribe_audio_bytes(audio_bytes: bytes, filename: str = "audio.webm") -> 
     url = "https://api.elevenlabs.io/v1/speech-to-text"
     headers = {"xi-api-key": api_key}
     files = {"file": (filename, BytesIO(audio_bytes), "audio/webm")}
-    data = {"model_id": "scribe_v1"}
+    data = {"model_id": settings.stt_model}
     resp = requests.post(url, headers=headers, files=files, data=data, timeout=60)
     if resp.status_code >= 400:
         raise ValueError(f"ElevenLabs STT failed: {resp.status_code} {resp.text[:300]}")
@@ -40,7 +40,7 @@ def synthesize_speech_bytes(text: str) -> bytes:
     }
     payload = {
         "text": text,
-        "model_id": "eleven_multilingual_v2",
+        "model_id": settings.tts_model,
         "voice_settings": {
             "stability": 0.4,
             "similarity_boost": 0.8,

@@ -4,12 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NeuralHire Interview</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("nh_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="stylesheet" href="../static/css/interviewee.css" />
+  <link rel="stylesheet" href="../static/css/theme.css" />
 </head>
 <body>
   <div class="shell">
     <aside class="left-panel">
-      <h1>NeuralHire Interview</h1>
+      <h1><a href="/" aria-label="Go to NeuralHire home">NeuralHire</a> Interview</h1>
       <p id="candidateLabel">Preparing your interview session...</p>
 
       <div class="camera-wrap">
@@ -52,5 +60,6 @@
   </div>
 
   <script src="../static/js/interviewee.js"></script>
+  <script src="../static/js/theme.js"></script>
 </body>
 </html>

@@ -23,6 +23,22 @@ router = APIRouter(
 )
 
 
+def _serialize_for_json(value):
+    """Recursively convert Mongo values to JSON-safe primitives."""
+    if isinstance(value, ObjectId):
+        return str(value)
+    if isinstance(value, list):
+        return [_serialize_for_json(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _serialize_for_json(v) for k, v in value.items()}
+    if hasattr(value, "isoformat"):
+        try:
+            return value.isoformat()
+        except Exception:
+            return value
+    return value
+
+
 @router.get("/stats")
 async def dashboard_stats(current: dict = Depends(get_current_company)):
     """
@@ -152,3 +168,36 @@ async def webhook_status(current: dict = Depends(get_current_company)):
         "webhook_url": company.get("webhook_url"),
         "recent_events": docs,
     }
+
+
+@router.get("/interviewees/{interviewee_id}/playback")
+async def interview_playback(interviewee_id: str, current: dict = Depends(get_current_company)):
+    """
+    Detailed session playback payload for one interviewee.
+    """
+    if not ObjectId.is_valid(interviewee_id):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid interviewee id")
+
+    db = get_db()
+    doc = await db.interviewees.find_one(
+        {"_id": ObjectId(interviewee_id), "company_id": current["sub"]},
+        {
+            "name": 1,
+            "email": 1,
+            "status": 1,
+            "created_at": 1,
+            "started_at": 1,
+            "completed_at": 1,
+            "session_questions": 1,
+            "session_answers": 1,
+            "emotion_data.timeline": 1,
+            "voice_data.ser_results": 1,
+            "score_report": 1,
+        },
+    )
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Interviewee not found")
+
+    safe_doc = _serialize_for_json(doc)
+    safe_doc["_id"] = str(doc["_id"])
+    return {"playback": safe_doc}

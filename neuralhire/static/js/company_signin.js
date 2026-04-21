@@ -222,7 +222,7 @@
       /* ─── Register link (placeholder) ───────────────────────── */
       document.getElementById('link-register').addEventListener('click', function (e) {
         e.preventDefault();
-        console.log('[NeuralHire] Navigate to registration.');
+        window.location.href = '/signup';
       });
 
     }); // end DOMContentLoaded

@@ -10,7 +10,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
     rel="stylesheet">
+  <script>
+    (function () {
+      var t = localStorage.getItem("nh_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="stylesheet" href="../static/css/company_dashboard.css">
+  <link rel="stylesheet" href="../static/css/theme.css">
 </head>
 
 <body>
@@ -18,10 +26,10 @@
   <div class="shell">
     <!-- ========== SIDEBAR ========== -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-logo">
+      <a class="sidebar-logo" href="/" aria-label="Go to NeuralHire home">
         <div class="logo-dot"></div>
         <span class="logo-text">NeuralHire</span>
-      </div>
+      </a>
       <div class="sidebar-company">
         <div class="company-avatar" id="sidebar-avatar">...</div>
         <span class="company-name" id="sidebar-company-name">Loading...</span>
@@ -1135,6 +1143,7 @@
   </div><!-- end .shell -->
 
   <script src="../static/js/company_dashboard.js"></script>
+  <script src="../static/js/theme.js"></script>
 </body>
 
 </html>

@@ -1582,3 +1582,121 @@ tr:last-child td {
         display: none
     }
 }
+
+/* -- DASHBOARD DYNAMIC UI ---------------------------------------- */
+.muted-text {
+    color: var(--text-dim);
+}
+
+.empty-state-cell {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+}
+
+.row-avatar-soft {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(79, 195, 247, 0.14);
+    color: var(--accent-ice);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.subtle-mail {
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+.report-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.report-shell {
+    width: min(980px, 96vw);
+    max-height: 92vh;
+    overflow: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    border-radius: 12px;
+    padding: 18px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.report-close {
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.report-k {
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+.report-v {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.report-section {
+    margin-top: 14px;
+}
+
+.report-answer {
+    padding: 10px;
+    border: 1px solid var(--border-mid);
+    border-radius: 8px;
+    margin-top: 8px;
+}
+
+.report-answer-q {
+    font-weight: 600;
+}
+
+.report-answer-transcript,
+.report-answer-reason,
+.report-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.report-img {
+    width: 150px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-mid);
+    margin: 4px;
+}
