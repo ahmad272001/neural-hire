@@ -62,3 +62,9 @@ async def dashboard():
 async def playback():
     """Interview session playback screen."""
     return _template("session_playback.html")
+
+
+@router.get("/apply/{form_id}", response_class=FileResponse)
+async def apply_form_page(form_id: str):
+    """Public candidate apply form (shareable link)."""
+    return _template("apply_form.html")

@@ -1,14 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>NeuralHire  Dashboard</title>
+  <title>NeuralHire ? Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
   <script>
     (function () {
@@ -17,8 +17,8 @@
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
-  <link rel="stylesheet" href="../static/css/company_dashboard.css">
-  <link rel="stylesheet" href="../static/css/theme.css">
+  <link rel="stylesheet" href="/static/css/company_dashboard.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
 </head>
 
 <body>
@@ -37,7 +37,7 @@
       </div>
       <nav class="sidebar-nav">
         <div class="nav-section">Overview</div>
-        <div class="nav-item nav-active" data-page="dashboard">
+        <div class="nav-item nav-active" data-nav="dashboard" data-page="dashboard">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="1" y="1" width="6" height="6" rx="1" />
             <rect x="9" y="1" width="6" height="6" rx="1" />
@@ -48,7 +48,7 @@
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">Pipeline</div>
-        <div class="nav-item">
+        <div class="nav-item" data-nav="applicants" data-page="applicants">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="6" cy="5" r="2.5" />
             <path d="M1 13c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5" />
@@ -56,7 +56,7 @@
           </svg>
           <span class="nav-label">All Applicants</span>
         </div>
-        <div class="nav-item" data-page="interviews">
+        <div class="nav-item" data-nav="interviews" data-page="interviews">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="1" y="2" width="14" height="11" rx="2" />
             <path d="M5 15h6M8 13v2" />
@@ -64,7 +64,7 @@
           </svg>
           <span class="nav-label">Interviews</span>
         </div>
-        <div class="nav-item">
+        <div class="nav-item" data-nav="reports" data-page="reports">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M4 1h8l3 3v10a1 1 0 01-1 1H2a1 1 0 01-1-1V2a1 1 0 011-1z" />
             <path d="M4 7h8M4 10h5" />
@@ -73,20 +73,20 @@
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">Integration</div>
-        <div class="nav-item" data-page="api-webhooks">
+        <div class="nav-item" data-nav="api" data-page="api">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M10 4a4 4 0 110 8" />
             <path d="M6 12a4 4 0 110-8" />
           </svg>
           <span class="nav-label">API &amp; Webhooks</span>
         </div>
-        <div class="nav-item">
+        <div class="nav-item" data-nav="gmail" data-page="gmail">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4zM2 4l6-3 6 3" />
           </svg>
           <span class="nav-label">Gmail Connector</span>
         </div>
-        <div class="nav-item">
+        <div class="nav-item" data-nav="embed" data-page="embed">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M5 4h6M3 8h10M5 12h6" />
           </svg>
@@ -94,35 +94,29 @@
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">Account</div>
-        <div class="nav-item" data-page="settings">
+        <div class="nav-item" data-nav="settings" data-page="settings" data-settings-tab="profile">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="8" cy="8" r="2" />
             <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4" />
           </svg>
           <span class="nav-label">Settings</span>
         </div>
-        <div class="nav-item">
+        <div class="nav-item" data-nav="billing" data-page="settings" data-settings-tab="billing">
           <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="1" y="4" width="14" height="10" rx="2" />
-            <path d="M5 4V3a3 3 0 016 0v1" />
+            <path d="M1 7h14" />
           </svg>
           <span class="nav-label">Billing</span>
-        </div>
-        <div class="nav-item">
-          <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M1 13c0-2.8 2.2-4 5-4h4c2.8 0 5 1.2 5 4" />
-            <circle cx="8" cy="5" r="3" />
-          </svg>
-          <span class="nav-label">Team</span>
         </div>
       </nav>
       <div class="sidebar-footer">
         <div class="footer-avatar" id="footer-avatar">...</div>
         <span class="footer-name" id="footer-email">Loading...</span>
-        <svg class="footer-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-          stroke-width="1.5">
-          <path d="M10 8H2M6 4l-4 4 4 4M12 4v8" />
-        </svg>
+        <button type="button" class="footer-icon" id="btn-logout" title="Log out" aria-label="Log out">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M10 8H2M6 4l-4 4 4 4M12 4v8" />
+          </svg>
+        </button>
       </div>
     </aside>
     <!-- ========== MAIN ========== -->
@@ -156,62 +150,46 @@
               &#8212;</div>
             <div style="flex:1;min-width:200px">
               <div id="banner-title"
-                style="font-family:Syne,sans-serif;font-weight:700;font-size:13px;color:var(--text-dim)">Checking
+                style="font-weight:700;font-size:13px;color:var(--text-dim)">Checking
                 integration status&hellip;</div>
               <div id="banner-sub"
-                style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-secondary);margin-top:3px">
+                style="font-size:12px;color:var(--text-secondary);margin-top:3px">
                 Connect a webhook or Gmail to start receiving applicants automatically.</div>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="showPage('api-webhooks')">Manage Integration &rarr;</button>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('api')">Manage Integration &rarr;</button>
           </div>
-          <div class="stats-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(192,57,43,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#127919;</div>
-              <div id="stat-applicants"
-                style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">—</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Applicants Received</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Total via all channels
+          <div class="stats-row-mini" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+            <div class="card metric-card">
+              <div class="metric-icon" style="background:rgba(192,57,43,0.12);color:var(--accent-blood)" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/></svg>
               </div>
+              <div class="metric-val" id="stat-applicants">?</div>
+              <div class="metric-label">Applicants received</div>
+              <div class="metric-sub">Total via all channels</div>
             </div>
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(79,195,247,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#127897;</div>
-              <div id="stat-interviews"
-                style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">—</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                In Progress</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Auto-scheduled &middot;
-                no action needed</div>
-            </div>
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#128203;</div>
-              <div id="stat-reports"
-                style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">—</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Completed</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Awaiting your review
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-ice" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 7h4M6 10h2"/></svg>
               </div>
+              <div class="metric-val" id="stat-interviews">?</div>
+              <div class="metric-label">In progress</div>
+              <div class="metric-sub">Auto-scheduled � no action needed</div>
             </div>
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(251,176,36,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#9889;</div>
-              <div id="stat-score" style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">
-                —</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Avg AI Score</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Across completed
-                interviews</div>
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v9H3z"/><path d="M6 4V3h4v1M6 8h4M6 11h3"/></svg>
+              </div>
+              <div class="metric-val" id="stat-reports">?</div>
+              <div class="metric-label">Completed</div>
+              <div class="metric-sub">Awaiting your review</div>
+            </div>
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12"/><path d="M5 10V7M8 10V5M11 10V6"/></svg>
+              </div>
+              <div class="metric-val" id="stat-score">?</div>
+              <div class="metric-label">Avg score</div>
+              <div class="metric-sub">Across completed interviews</div>
             </div>
           </div>
           <div class="main-grid" style="display:grid;grid-template-columns:62% 38%;gap:16px">
@@ -230,7 +208,7 @@
                   <thead>
                     <tr>
                       <th>Candidate</th>
-                      <th>Via</th>
+                      <th>Form / Source</th>
                       <th>Status</th>
                       <th>Score</th>
                       <th>Action</th>
@@ -239,7 +217,7 @@
                   <tbody id="dashTableBody">
                     <tr id="dash-empty-row">
                       <td colspan="5"
-                        style="text-align:center;padding:32px;color:var(--text-dim);font-family:DM Sans,sans-serif;font-size:13px">
+                        style="text-align:center;padding:32px;color:var(--text-dim);font-size:13px">
                         Loading applicants&hellip;
                       </td>
                     </tr>
@@ -255,7 +233,7 @@
                   <span class="int-name">Webhook Endpoint</span>
                   <span class="badge" id="int-badge-webhook"
                     style="font-size:8px;background:rgba(75,85,99,0.1);color:var(--text-dim);border-color:rgba(75,85,99,0.2)">&#8212;</span>
-                  <a class="int-link" onclick="showPage('api-webhooks')">cfg &rarr;</a>
+                  <a class="int-link" onclick="showPage('api')">cfg &rarr;</a>
                 </div>
                 <div class="int-row">
                   <div class="int-dot" style="background:var(--text-dim)"></div>
@@ -263,7 +241,7 @@
                   <span class="badge"
                     style="font-size:8px;background:rgba(75,85,99,0.1);color:var(--text-dim);border-color:rgba(75,85,99,0.2)">Not
                     Set</span>
-                  <a class="int-link" onclick="showPage('api-webhooks')">cfg &rarr;</a>
+                  <a class="int-link" onclick="showPage('api')">cfg &rarr;</a>
                 </div>
                 <div class="int-row">
                   <div class="int-dot" style="background:var(--text-dim)"></div>
@@ -271,7 +249,7 @@
                   <span class="badge"
                     style="font-size:8px;background:rgba(75,85,99,0.1);color:var(--text-dim);border-color:rgba(75,85,99,0.2)">Not
                     Set</span>
-                  <a class="int-link" onclick="showPage('api-webhooks')">cfg &rarr;</a>
+                  <a class="int-link" onclick="showPage('api')">cfg &rarr;</a>
                 </div>
                 <div class="int-row">
                   <div class="int-dot" style="background:var(--text-dim)"></div>
@@ -279,72 +257,19 @@
                   <span class="badge"
                     style="font-size:8px;background:rgba(75,85,99,0.1);color:var(--text-dim);border-color:rgba(75,85,99,0.2)">Not
                     Set</span>
-                  <a class="int-link" onclick="showPage('api-webhooks')">cfg &rarr;</a>
+                  <a class="int-link" onclick="showPage('api')">cfg &rarr;</a>
                 </div>
                 <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px;justify-content:center"
-                  onclick="showPage('api-webhooks')">+ Add Integration</button>
+                  onclick="showPage('api')">+ Add Integration</button>
               </div>
               <div class="card">
                 <div class="section-title">Live Activity</div>
                 <div id="activity-list">
                   <div
-                    style="text-align:center;padding:20px;color:var(--text-dim);font-family:DM Sans,sans-serif;font-size:12px">
+                    style="text-align:center;padding:20px;color:var(--text-dim);font-size:12px">
                     No activity yet</div>
                 </div>
               </div>
-            </div>
-          </div>
-          <div class="card">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-              <div class="section-title" style="margin:0">Your API Key</div>
-              <span
-                style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">Live
-                Environment</span>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr minmax(180px,auto);gap:24px;align-items:start">
-              <div>
-                <span class="field-label">Secret Key</span>
-                <div class="key-input-wrap">
-                  <input type="text" id="dashApiKey"
-                    value="nh_live_â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢â¢3f9a" readonly>
-                  <button class="key-btn key-btn-reveal" onclick="toggleApiKey('dash')">&#128065; Reveal</button>
-                  <button class="key-btn key-btn-copy" onclick="copyText('nh_live_sk_real_key_3f9a')">&#x2398;
-                    Copy</button>
-                </div>
-              </div>
-              <div>
-                <span class="field-label">API Calls This Month</span>
-                <div><span id="usage-count"
-                    style="font-family:Syne,sans-serif;font-weight:800;font-size:20px">&#8212;</span><span
-                    id="usage-limit" style="font-family:Syne,sans-serif;font-size:14px;color:var(--text-dim)"> /
-                    &#8212;</span></div>
-                <div class="usage-bar-bg">
-                  <div class="usage-bar-fill" id="monthlyUsageBar"
-                    style="width:0%;background:linear-gradient(90deg,var(--accent-blood),var(--accent-ember))"></div>
-                </div>
-                <div id="usage-pct" style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--text-dim)">
-                  &#8212;</div>
-              </div>
-            </div>
-            <div style="border-top:1px solid var(--border-dim);margin:16px 0"></div>
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-              <span class="field-label" style="margin:0">Ingest Endpoint</span>
-              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                <div class="code-block" style="padding:10px 14px;line-height:1.4"><span class="syn-key">POST</span>
-                  <span style="color:var(--text-secondary)">https://api.neuralhire.com/v1/ingest</span>
-                </div>
-                <button class="btn btn-ghost btn-sm" onclick="copyText('https://api.neuralhire.com/v1/ingest')">&#x2398;
-                  Copy Endpoint</button>
-              </div>
-            </div>
-            <div
-              style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px">
-              <button onclick="regenKey()"
-                style="background:none;border:none;cursor:pointer;font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim)"
-                onmouseover="this.style.color='var(--error-red)'"
-                onmouseout="this.style.color='var(--text-dim)'">&#9888; Regenerate Key</button>
-              <span id="key-created-date"
-                style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--text-dim)"></span>
             </div>
           </div>
         </div>
@@ -352,40 +277,30 @@
         <!-- ===================== PAGE 2: INTERVIEWS ===================== -->
         <div class="page" id="page-interviews">
           <!-- Stats Row -->
-          <div class="stats-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(79,195,247,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#127897;</div>
-              <div id="int-stat-total"
-                style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">&mdash;</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Total This Week</div>
-              <div id="int-stat-total-sub" style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">
-                Loading&hellip;</div>
+          <div class="stats-row-mini">
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-ice" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 7h4M6 10h2"/><circle cx="11" cy="10" r="1.2"/></svg>
+              </div>
+              <div class="metric-val" id="int-stat-total">&mdash;</div>
+              <div class="metric-label">Total this week</div>
+              <div class="metric-sub" id="int-stat-total-sub">Loading?</div>
             </div>
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(251,176,36,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#9203;</div>
-              <div style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">&mdash;</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Avg Duration</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Across completed</div>
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5l2 1.5"/></svg>
+              </div>
+              <div class="metric-val">&mdash;</div>
+              <div class="metric-label">Avg duration</div>
+              <div class="metric-sub">Across completed</div>
             </div>
-            <div class="card" style="padding:18px">
-              <div
-                style="width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;font-size:14px">
-                &#128202;</div>
-              <div id="int-stat-score"
-                style="font-family:Syne,sans-serif;font-weight:800;font-size:26px;margin:10px 0 4px">&mdash;</div>
-              <div
-                style="font-family:JetBrains Mono,monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px">
-                Avg Score</div>
-              <div style="font-family:DM Sans,sans-serif;font-size:11px;color:var(--text-dim)">Across completed
-                interviews</div>
+            <div class="card metric-card">
+              <div class="metric-icon metric-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M2 12h12"/><path d="M5 10V7M8 10V5M11 10V6"/></svg>
+              </div>
+              <div class="metric-val" id="int-stat-score">&mdash;</div>
+              <div class="metric-label">Avg score</div>
+              <div class="metric-sub">Across completed interviews</div>
             </div>
           </div>
           <!-- Filter + Search -->
@@ -409,7 +324,7 @@
                 <thead>
                   <tr>
                     <th>Candidate</th>
-                    <th>Role</th>
+                    <th>Form / Source</th>
                     <th>Scheduled</th>
                     <th>Duration</th>
                     <th>Emotion</th>
@@ -421,34 +336,37 @@
                 <tbody id="intTableBody">
                   <tr>
                     <td colspan="8"
-                      style="text-align:center;padding:32px;color:var(--text-dim);font-family:DM Sans,sans-serif;font-size:13px">
+                      style="text-align:center;padding:32px;color:var(--text-dim);font-size:13px">
                       Loading interviews&hellip;
                     </td>
                   </tr>
                 </tbody>
-
-
-                <span class="page-info" id="int-page-info">No interviews yet</span>
-                <div class="page-btns">
-                  <button class="page-btn page-btn-wide">&#8592; Prev</button>
-                  <button class="page-btn active">1</button>
-                  <button class="page-btn">2</button>
-                  <button class="page-btn">3</button>
-                  <button class="page-btn">4</button>
-                  <button class="page-btn page-btn-wide">Next &#8594;</button>
-                </div>
+              </table>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--border-dim);flex-wrap:wrap;gap:8px">
+              <span class="page-info" id="int-page-info">No interviews yet</span>
+              <div class="page-btns">
+                <button class="page-btn page-btn-wide" type="button">&#8592; Prev</button>
+                <button class="page-btn active" type="button">1</button>
+                <button class="page-btn" type="button">2</button>
+                <button class="page-btn" type="button">3</button>
+                <button class="page-btn" type="button">4</button>
+                <button class="page-btn page-btn-wide" type="button">Next &#8594;</button>
+              </div>
             </div>
           </div>
         </div><!-- end page-interviews -->
 
         <!-- ===================== PAGE 3: API & WEBHOOKS ===================== -->
         <div class="page" id="page-api">
-          <!-- Section 1: API Keys -->
-          <div class="card" style="padding:0;overflow:hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px 14px">
+          <div class="page-intro">
+            <div>
               <div class="section-title" style="margin:0">API Keys</div>
-              <button class="btn btn-primary btn-sm">+ Generate New Key</button>
+              <p class="page-intro-text">Manage named keys with expiry. Use them as <code>Authorization: Bearer &lt;key&gt;</code> on ingest.</p>
             </div>
+            <button class="btn btn-primary btn-sm" onclick="openCreateApiKeyModal()">+ Create API key</button>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
             <div class="table-wrap">
               <table>
                 <thead>
@@ -456,684 +374,363 @@
                     <th>Name</th>
                     <th>Key</th>
                     <th>Created</th>
-                    <th>Last Used</th>
-                    <th>Calls</th>
+                    <th>Expires</th>
+                    <th>Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:7px"><span
-                          style="font-weight:500;font-size:12px;color:var(--text-primary)">Production</span><span
-                          class="badge badge-completed" style="font-size:8px">Live</span></div>
-                    </td>
-                    <td>
-                      <div class="key-input-wrap" style="max-width:260px">
-                        <input type="text" id="apiKey1" value="Loading…" readonly style="font-size:11px">
-                        <button class="key-btn key-btn-reveal" onclick="toggleApiKey('api1')"
-                          style="font-size:10px;padding:0 10px">&#128065;</button>
-                        <button class="key-btn key-btn-copy" id="apiKey1CopyBtn"
-                          onclick="copyText(window._realApiKey||'')"
-                          style="font-size:10px;padding:0 10px">&#x2398;</button>
-                      </div>
-                    </td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Mar 1, 2026</span></td>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:5px">
-                        <div style="width:6px;height:6px;border-radius:50%;background:var(--accent-green)"></div><span
-                          style="font-family:JetBrains Mono,monospace;font-size:10px">2 min ago</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div><span style="font-family:JetBrains Mono,monospace;font-size:11px">238 / 500</span>
-                        <div class="usage-bar-bg" style="width:80px;margin:3px 0 0">
-                          <div class="usage-bar-fill"
-                            style="width:48%;background:linear-gradient(90deg,var(--accent-blood),var(--accent-ember))">
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td><button class="btn btn-danger btn-xs">Revoke</button></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:7px"><span
-                          style="font-weight:500;font-size:12px;color:var(--text-primary)">Staging</span><span
-                          class="badge badge-test" style="font-size:8px">Test</span></div>
-                    </td>
-                    <td>
-                      <div class="key-input-wrap" style="max-width:260px">
-                        <input type="text" id="apiKey2" value="nh_test_â¢â¢â¢â¢â¢â¢â¢â¢8a2c" readonly
-                          style="font-size:11px">
-                        <button class="key-btn key-btn-reveal" onclick="toggleApiKey('api2')"
-                          style="font-size:10px;padding:0 10px">&#128065;</button>
-                        <button class="key-btn key-btn-copy" onclick="copyText('nh_test_sk_stg_8a2c')"
-                          style="font-size:10px;padding:0 10px">&#x2398;</button>
-                      </div>
-                    </td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Feb 14, 2026</span></td>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:5px">
-                        <div style="width:6px;height:6px;border-radius:50%;background:var(--text-dim)"></div><span
-                          style="font-family:JetBrains Mono,monospace;font-size:10px">3 days ago</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div><span style="font-family:JetBrains Mono,monospace;font-size:11px">44 / 500</span>
-                        <div class="usage-bar-bg" style="width:80px;margin:3px 0 0">
-                          <div class="usage-bar-fill" style="width:9%;background:var(--accent-amber)"></div>
-                        </div>
-                      </div>
-                    </td>
-                    <td><button class="btn btn-danger btn-xs">Revoke</button></td>
-                  </tr>
+                <tbody id="api-keys-table-body">
+                  <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-dim)">Loading keys...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-          <!-- Section 2: Webhook Config -->
           <div class="card">
             <div class="section-title">Webhook Endpoint</div>
             <div class="form-group" style="margin-bottom:14px">
               <span class="field-label">Endpoint URL</span>
-              <input class="input" id="webhook-endpoint-input" value="">
-              <span
-                style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim);margin-top:5px">NeuralHire
-                POSTs candidate events to this URL</span>
+              <input class="input" id="webhook-endpoint-input" placeholder="https://yourapp.com/webhooks/neuralhire">
             </div>
-            <div class="form-group" style="margin-bottom:20px">
-              <span class="field-label">Webhook Secret</span>
-              <div class="key-input-wrap">
-                <input type="password" id="whSecret" value="whs_secret_key_abc123xyz">
-                <button class="key-btn key-btn-reveal" onclick="toggleWHSecret()">&#128065; Reveal</button>
-                <button class="key-btn" onclick="regenWhSecret()" style="color:var(--accent-amber)">&#8635;
-                  Regen</button>
-              </div>
-              <span style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim);margin-top:5px">Used to
-                verify webhook signatures (HMAC-SHA256)</span>
+            <div style="display:flex;justify-content:flex-end;gap:10px">
+              <button class="btn btn-ghost btn-sm" onclick="sendTestWebhook()">Send test</button>
+              <button class="btn btn-primary btn-sm" onclick="showToast('Webhook config saved!')">Save webhook</button>
             </div>
-            <div
-              style="font-family:Syne,sans-serif;font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:14px">
-              Trigger Events</div>
-            <div class="wh-event-row">
-              <label class="toggle"><input type="checkbox" checked onchange="updateToggle(this)">
-                <div class="toggle-track"></div>
-                <div class="toggle-thumb"></div>
-              </label>
-              <div class="wh-event-info">
-                <div class="wh-event-name">applicant.received</div>
-                <div class="wh-event-desc">Fires when a new CV is ingested via any source</div>
-              </div>
-            </div>
-            <div class="wh-event-row">
-              <label class="toggle"><input type="checkbox" checked onchange="updateToggle(this)">
-                <div class="toggle-track"></div>
-                <div class="toggle-thumb"></div>
-              </label>
-              <div class="wh-event-info">
-                <div class="wh-event-name">interview.completed</div>
-                <div class="wh-event-desc">Fires when AI interview session ends</div>
-              </div>
-            </div>
-            <div class="wh-event-row">
-              <label class="toggle"><input type="checkbox" onchange="updateToggle(this)">
-                <div class="toggle-track"></div>
-                <div class="toggle-thumb"></div>
-              </label>
-              <div class="wh-event-info">
-                <div class="wh-event-name">report.ready</div>
-                <div class="wh-event-desc">Fires when emotion + scoring report is generated</div>
-              </div>
-            </div>
-            <div class="wh-event-row">
-              <label class="toggle"><input type="checkbox" onchange="updateToggle(this)">
-                <div class="toggle-track"></div>
-                <div class="toggle-thumb"></div>
-              </label>
-              <div class="wh-event-info">
-                <div class="wh-event-name">interview.failed</div>
-                <div class="wh-event-desc">Fires if candidate doesn't join within the window</div>
-              </div>
-            </div>
-            <!-- Test Webhook -->
-            <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-dim)">
-              <div
-                style="font-family:Syne,sans-serif;font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:12px">
-                Test Webhook</div>
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                <select class="input" style="width:220px;padding:8px 12px;cursor:pointer">
-                  <option>applicant.received</option>
-                  <option>interview.completed</option>
-                  <option>report.ready</option>
-                  <option>interview.failed</option>
-                </select>
-                <button class="btn btn-primary btn-sm" onclick="sendTestWebhook()">Send Test &rarr;</button>
-              </div>
-              <div id="webhookResponse" class="code-block" style="margin-top:12px;font-size:11px;line-height:1.8">
-                <span class="syn-str">HTTP 200 OK</span> &middot; <span class="syn-val">124ms</span><br>
-                <span class="syn-dim">{ </span><span class="syn-key">"received"</span><span class="syn-dim">:
-                </span><span class="syn-str">true</span><span class="syn-dim">, </span><span
-                  class="syn-key">"event_id"</span><span class="syn-dim">: </span><span
-                  class="syn-str">"evt_8f3a..."</span>
-                <span class="syn-dim">}</span>
-              </div>
-              <div style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--text-dim);margin-top:8px">Last
-                test: Today at 09:41 AM</div>
-            </div>
-            <div
-              style="display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-dim)">
-              <span style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">Last saved: 2 days
-                ago</span>
-              <button class="btn btn-primary btn-sm" onclick="showToast('Webhook config saved!')">Save Webhook
-                Config</button>
-            </div>
+            <div id="webhookResponse" class="code-block" style="margin-top:12px;font-size:11px;display:none"></div>
           </div>
-          <!-- Section 3: Webhook Logs -->
           <div class="card" style="padding:0;overflow:hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px 14px">
-              <div class="section-title" style="margin:0">Recent Webhook Logs</div>
-              <a style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-ice);cursor:pointer">View
-                All &rarr;</a>
-            </div>
+            <div style="padding:16px 22px 10px" class="section-title">Recent webhook activity</div>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Event</th>
-                    <th>Destination</th>
-                    <th>Status</th>
-                    <th>Response</th>
-                    <th>Time</th>
-                    <th>Retry</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Event</th><th>Candidate</th><th>Status</th><th>Time</th></tr></thead>
                 <tbody id="webhook-logs-body">
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">applicant.received</span></td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-completed" style="font-size:8px">200 &#10003;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">124ms</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">2 min ago</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">interview.completed</span>
-                    </td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-completed" style="font-size:8px">200 &#10003;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">89ms</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">1 hr ago</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">applicant.received</span></td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-completed" style="font-size:8px">200 &#10003;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">201ms</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">3 hr ago</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">interview.completed</span>
-                    </td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-failed" style="font-size:8px">500 &#10007;</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">5 hr ago</span></td>
-                    <td><button class="btn btn-xs"
-                        style="background:rgba(251,176,36,0.08);border:1px solid rgba(251,176,36,0.25);color:var(--accent-amber)">Retry</button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">applicant.received</span></td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-completed" style="font-size:8px">200 &#10003;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">145ms</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Yesterday</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                  </tr>
-                  <tr>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">report.ready</span></td>
-                    <td><span
-                        style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim)">acme.com/webhook</span>
-                    </td>
-                    <td><span class="badge badge-failed" style="font-size:8px">404 &#10007;</span></td>
-                    <td><span style="color:var(--text-dim)">&#8212;</span></td>
-                    <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Yesterday</span></td>
-                    <td><button class="btn btn-xs"
-                        style="background:rgba(251,176,36,0.08);border:1px solid rgba(251,176,36,0.25);color:var(--accent-amber)">Retry</button>
-                    </td>
-                  </tr>
+                  <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-dim)">No events yet</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-        </div><!-- end page-api -->
+        </div>
 
-        <!-- ===================== PAGE 4: SETTINGS ===================== -->
-        <div class="page" id="page-settings">
-          <div class="settings-grid">
-            <!-- Left Tabs -->
+        <!-- ===================== PAGE: ALL APPLICANTS ===================== -->
+        <div class="page" id="page-applicants">
+          <div class="page-intro">
             <div>
-              <div class="settings-tabs">
-                <div class="stab active" onclick="showSettingsTab('profile',this)"><span
-                    class="stab-icon">&#128100;</span>Company Profile</div>
-                <div class="stab" onclick="showSettingsTab('notifications',this)"><span
-                    class="stab-icon">&#128276;</span>Notifications</div>
-                <div class="stab" onclick="showSettingsTab('branding',this)"><span
-                    class="stab-icon">&#127912;</span>Branding</div>
-                <div class="stab" onclick="showSettingsTab('security',this)"><span
-                    class="stab-icon">&#128274;</span>Security</div>
-                <div class="stab" onclick="showSettingsTab('billing',this)"><span
-                    class="stab-icon">&#128179;</span>Billing
-                </div>
-                <div class="stab" onclick="showSettingsTab('team',this)"><span class="stab-icon">&#129489;</span>Team
-                  Members</div>
+              <div class="section-title" style="margin:0">All Applicants</div>
+              <p class="page-intro-text">Every candidate ingested via API, Gmail, or apply form.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="showPage('embed', null, 'embed')">Create apply form</button>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Candidate</th><th>Email</th><th>Form / Source</th><th>Status</th><th>Added</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="applicants-table-body">
+                  <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-dim)">Loading applicants...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE: REPORTS ===================== -->
+        <div class="page" id="page-reports">
+          <div class="page-intro">
+            <div>
+              <div class="section-title" style="margin:0">Interview Reports</div>
+              <p class="page-intro-text">Completed sessions with emotion-aware scores and playback.</p>
+            </div>
+          </div>
+          <div class="stats-row-mini" id="reports-stats">
+            <div class="stat-mini"><span class="stat-mini-val" id="reports-completed">0</span><span class="stat-mini-label">Completed</span></div>
+            <div class="stat-mini"><span class="stat-mini-val" id="reports-avg">-</span><span class="stat-mini-label">Avg Score</span></div>
+            <div class="stat-mini"><span class="stat-mini-val" id="reports-pending">0</span><span class="stat-mini-label">In Pipeline</span></div>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Candidate</th><th>Score</th><th>Emotion</th><th>Completed</th><th>Actions</th></tr></thead>
+                <tbody id="reports-table-body">
+                  <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-dim)">Loading reports...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE: GMAIL CONNECTOR ===================== -->
+        <div class="page" id="page-gmail">
+          <div class="page-intro">
+            <div>
+              <div class="section-title" style="margin:0">Gmail Connector</div>
+              <p class="page-intro-text">Connect a hiring Gmail with an App Password so NeuralHire can verify inbox access.</p>
+            </div>
+            <span class="badge badge-queued" id="gmail-status-badge">Not connected</span>
+          </div>
+          <div class="card" style="max-width:640px">
+            <div class="form-group" style="margin-bottom:12px">
+              <span class="field-label">Gmail display name</span>
+              <input class="input" id="gmail-name" placeholder="Acme Careers">
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <span class="field-label">Gmail email</span>
+              <input class="input" id="gmail-email" type="email" placeholder="careers@gmail.com">
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <span class="field-label">Gmail App Password</span>
+              <input class="input" id="gmail-app-password" type="password" placeholder="16-character app password" autocomplete="new-password">
+              <span class="integ-hint">Google Account - Security - 2-Step Verification - App passwords</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn btn-primary btn-sm" id="btn-gmail-connect" onclick="connectGmail()">Connect &amp; test inbox</button>
+              <button class="btn btn-ghost btn-sm" onclick="testGmail()">Re-test connection</button>
+            </div>
+            <div id="gmail-test-result" class="empty-panel" style="margin-top:16px">Enter credentials and connect to verify Gmail messages are reachable.</div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE: EMBED FORMS ===================== -->
+        <div class="page" id="page-embed">
+          <div class="page-intro">
+            <div>
+              <div class="section-title" style="margin:0">Apply Forms</div>
+              <p class="page-intro-text">Design a candidate form, then copy a shareable link to send applicants.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="publishApplyForm()">Publish form &amp; get link</button>
+          </div>
+          <div class="integ-grid">
+            <div class="card integ-card">
+              <h3 class="integ-title">Form settings</h3>
+              <div class="form-group" style="margin-top:10px">
+                <span class="field-label">Form title</span>
+                <input class="input" id="embed-job-title" value="Software Engineer Application" oninput="refreshEmbedPreview()">
+              </div>
+              <div class="form-group">
+                <span class="field-label">Submit button</span>
+                <input class="input" id="embed-btn-label" value="Submit application" oninput="refreshEmbedPreview()">
+              </div>
+              <div class="form-group">
+                <span class="field-label">Accent color</span>
+                <input class="input" id="embed-accent" type="color" value="#C0392B" oninput="refreshEmbedPreview()" style="height:42px;padding:4px">
+              </div>
+              <div class="form-group">
+                <span class="field-label">Success message</span>
+                <textarea class="input" id="embed-success-msg" rows="3" oninput="refreshEmbedPreview()">Thank you. You will receive a message shortly for the interview.</textarea>
               </div>
             </div>
-            <!-- Right Panels -->
-            <div>
-              <!-- Profile Tab -->
+            <div class="card integ-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <h3 class="integ-title" style="margin:0">Form fields</h3>
+              </div>
+              <div class="add-field-row" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
+                <input class="input" id="embed-new-field-label" placeholder="Field label (e.g. Phone)" style="flex:1;min-width:140px">
+                <select class="input" id="embed-new-field-type" style="width:160px;cursor:pointer">
+                  <option value="text">Text</option>
+                  <option value="email">Email</option>
+                  <option value="tel">Phone</option>
+                  <option value="textarea">Long text</option>
+                  <option value="select">Dropdown</option>
+                  <option value="number">Number</option>
+                  <option value="url">URL / Link</option>
+                  <option value="date">Date</option>
+                  <option value="photo">Photo (face ID)</option>
+                  <option value="file">File upload</option>
+                </select>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);white-space:nowrap">
+                  <input type="checkbox" id="embed-new-field-required"> Required
+                </label>
+                <button class="btn btn-primary btn-sm" type="button" onclick="addEmbedField()">+ Add field</button>
+              </div>
+              <div id="embed-field-select-options" class="form-group" style="margin-top:10px;display:none">
+                <span class="field-label">Dropdown options (comma-separated)</span>
+                <input class="input" id="embed-new-field-options" placeholder="Option A, Option B, Option C">
+              </div>
+              <div id="embed-fields-list" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+              <p class="integ-hint">Name, Email, Photo (face ID), and CV upload are required and always included.</p>
+            </div>
+            <div class="card integ-card">
+              <h3 class="integ-title">Live preview</h3>
+              <div class="embed-preview" id="embed-preview"></div>
+            </div>
+            <div class="card integ-card" style="grid-column:1 / -1">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <h3 class="integ-title" style="margin:0">Shareable candidate link</h3>
+                <button class="btn btn-ghost btn-sm" onclick="copyApplyLink()">Copy link</button>
+              </div>
+              <div class="key-input-wrap" style="margin-top:12px">
+                <input type="text" id="embed-share-link" readonly placeholder="Publish the form to generate a link">
+              </div>
+              <div id="embed-forms-list" style="margin-top:16px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="apiKeyModal" onclick="if(event.target===this)this.classList.remove('open')">
+          <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-title">Create API key</div>
+            <div class="form-group" style="margin-bottom:12px"><span class="field-label">Key name</span><input class="input" id="new-key-name" placeholder="Production backend"></div>
+            <div class="form-group"><span class="field-label">Expires in (days)</span><input class="input" id="new-key-days" type="number" min="1" value="90"></div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('apiKeyModal').classList.remove('open')">Cancel</button>
+              <button class="btn btn-primary btn-sm" onclick="createApiKey()">Create key</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE: SETTINGS ===================== -->
+        <div class="page" id="page-settings">
+          <div class="settings-grid">
+            <aside>
+              <div class="settings-tabs" id="settings-tabs">
+                <button type="button" class="stab active" data-stab="profile">
+                  <svg class="stab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="8" cy="5.5" r="2.5"/>
+                    <path d="M3 13.5c0-2.5 2.2-4 5-4s5 1.5 5 4"/>
+                  </svg>
+                  Company Profile
+                </button>
+                <button type="button" class="stab" data-stab="notifications">
+                  <svg class="stab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 6.5a4 4 0 018 0c0 3 1.2 4 1.2 4H2.8S4 9.5 4 6.5z"/>
+                    <path d="M6.5 13a1.5 1.5 0 003 0"/>
+                  </svg>
+                  Notifications
+                </button>
+                <button type="button" class="stab" data-stab="billing">
+                  <svg class="stab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/>
+                    <path d="M1.5 6.5h13"/>
+                    <path d="M4.5 10h3"/>
+                  </svg>
+                  Billing
+                </button>
+              </div>
+            </aside>
+
+            <div class="settings-panels">
+              <!-- Profile -->
               <div class="settings-panel active card" id="stab-profile">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-                  <div class="section-title" style="margin:0">Company Profile</div>
-                  <button class="btn btn-primary btn-sm" onclick="showToast('Profile saved!')">Save Changes</button>
+                <div class="settings-panel-head">
+                  <div>
+                    <div class="section-title" style="margin:0">Company Profile</div>
+                    <p class="settings-sub">Account details used across your dashboard and interview emails.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" type="button" id="btn-save-profile">Save Changes</button>
                 </div>
                 <div class="form-grid">
-                  <div class="form-group"><span class="field-label">Company Name</span><input class="input"
-                      id="profile-company-name" placeholder="Loading..."></div>
-                  <div class="form-group"><span class="field-label">Industry</span><input class="input"
-                      id="profile-industry" placeholder="Loading..."></div>
-                  <div class="form-group"><span class="field-label">Website URL</span><input class="input"
-                      id="profile-website" placeholder="Loading..."></div>
-                  <div class="form-group"><span class="field-label">Company Size</span><input class="input"
-                      id="profile-company-size" placeholder="Loading..."></div>
-                  <div class="form-group"><span class="field-label">Country</span><input class="input"
-                      id="profile-country" placeholder="Loading..."></div>
-                  <div class="form-group"><span class="field-label">Email</span><input class="input" id="profile-email"
-                      placeholder="Loading..." readonly></div>
-                  <div class="form-group full"><span class="field-label">Plan</span><input class="input"
-                      id="profile-plan" placeholder="Loading..." readonly></div>
-                </div>
-                <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-dim)">
-                  <div
-                    style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;color:var(--text-primary);margin-bottom:10px">
-                    Company Logo</div>
-                  <div class="upload-zone" onclick="showToast('File picker would open here')">
-                    <div style="font-size:24px;margin-bottom:8px">&#128444;&#65039;</div>
-                    <div style="font-family:DM Sans,sans-serif;font-size:13px;color:var(--text-dim)">Drop logo here or
-                      click to upload</div>
-                    <div
-                      style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim);margin-top:5px">
-                      PNG or SVG &middot; Max 2MB &middot; Used on candidate portal</div>
+                  <div class="form-group">
+                    <span class="field-label">Company Name</span>
+                    <input class="input" id="profile-company-name" placeholder="Your company">
+                  </div>
+                  <div class="form-group">
+                    <span class="field-label">Industry</span>
+                    <input class="input" id="profile-industry" placeholder="e.g. Technology">
+                  </div>
+                  <div class="form-group">
+                    <span class="field-label">Website URL</span>
+                    <input class="input" id="profile-website" placeholder="https://">
+                  </div>
+                  <div class="form-group">
+                    <span class="field-label">Company Size</span>
+                    <input class="input" id="profile-company-size" placeholder="e.g. 11-50">
+                  </div>
+                  <div class="form-group">
+                    <span class="field-label">Country</span>
+                    <input class="input" id="profile-country" placeholder="Country">
+                  </div>
+                  <div class="form-group">
+                    <span class="field-label">Login Email</span>
+                    <input class="input" id="profile-email" readonly>
+                  </div>
+                  <div class="form-group full">
+                    <span class="field-label">Current Plan</span>
+                    <input class="input" id="profile-plan" readonly>
                   </div>
                 </div>
               </div>
-              <!-- Notifications Tab -->
+
+              <!-- Notifications -->
               <div class="settings-panel card" id="stab-notifications">
-                <div class="section-title">Notification Preferences</div>
-                <div class="wh-event-row">
-                  <label class="toggle"><input type="checkbox" checked>
-                    <div class="toggle-track"></div>
-                    <div class="toggle-thumb"></div>
-                  </label>
-                  <div class="wh-event-info">
-                    <div class="wh-event-name">Email: New Applicant Received</div>
-                    <div class="wh-event-desc">Get emailed when a new CV is ingested</div>
-                  </div>
-                </div>
-                <div class="wh-event-row">
-                  <label class="toggle"><input type="checkbox" checked>
-                    <div class="toggle-track"></div>
-                    <div class="toggle-thumb"></div>
-                  </label>
-                  <div class="wh-event-info">
-                    <div class="wh-event-name">Email: Interview Completed</div>
-                    <div class="wh-event-desc">Notification when an AI interview session ends</div>
-                  </div>
-                </div>
-                <div class="wh-event-row">
-                  <label class="toggle"><input type="checkbox">
-                    <div class="toggle-track"></div>
-                    <div class="toggle-thumb"></div>
-                  </label>
-                  <div class="wh-event-info">
-                    <div class="wh-event-name">Email: Daily Digest</div>
-                    <div class="wh-event-desc">Summary of all pipeline activity each morning</div>
-                  </div>
-                </div>
-                <div class="wh-event-row">
-                  <label class="toggle"><input type="checkbox" checked>
-                    <div class="toggle-track"></div>
-                    <div class="toggle-thumb"></div>
-                  </label>
-                  <div class="wh-event-info">
-                    <div class="wh-event-name">Slack: Report Ready</div>
-                    <div class="wh-event-desc">Post to Slack when a scored report is generated</div>
-                  </div>
-                  <input class="input" value="#hiring-alerts" style="width:130px;padding:7px 10px;font-size:11px">
-                </div>
-                <div class="wh-event-row">
-                  <label class="toggle"><input type="checkbox">
-                    <div class="toggle-track"></div>
-                    <div class="toggle-thumb"></div>
-                  </label>
-                  <div class="wh-event-info">
-                    <div class="wh-event-name">SMS: Interview In Progress</div>
-                    <div class="wh-event-desc">Text alert when candidate joins interview live</div>
-                  </div>
-                </div>
-                <div style="border-top:1px solid var(--border-dim);margin:16px 0 14px"></div>
-                <div style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;color:var(--text-primary)">
-                  Report Recipients</div>
-                <div style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim);margin-bottom:10px">
-                  These addresses receive completed interview reports</div>
-                <div class="tag-input-wrap" id="tagWrap" onclick="document.getElementById('tagInput').focus()">
-                  <div class="email-tag">hiring@acme.com <button class="tag-remove"
-                      onclick="removeTag(this)">&#215;</button></div>
-                  <div class="email-tag">cto@acme.com <button class="tag-remove"
-                      onclick="removeTag(this)">&#215;</button>
-                  </div>
-                  <div class="email-tag">hr@acme.com <button class="tag-remove"
-                      onclick="removeTag(this)">&#215;</button>
-                  </div>
-                  <input class="tag-input-inner" id="tagInput" placeholder="Add email address..."
-                    onkeydown="addTag(event)">
-                </div>
-                <button class="btn btn-primary btn-sm" style="margin-top:16px"
-                  onclick="showToast('Notification settings saved!')">Save Preferences</button>
-              </div>
-              <!-- Branding Tab -->
-              <div class="settings-panel card" id="stab-branding">
-                <div class="section-title">Candidate Portal Branding</div>
-                <div
-                  style="font-family:DM Sans,sans-serif;font-size:13px;color:var(--text-secondary);margin-bottom:18px">
-                  Customise how the one-time interview link looks for candidates</div>
-                <div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start">
+                <div class="settings-panel-head">
                   <div>
-                    <div class="form-group" style="margin-bottom:12px"><span class="field-label">Company Name on
-                        Portal</span><input class="input" id="brandName" value="Acme Corp" oninput="updatePreview()">
-                    </div>
-                    <div class="form-group" style="margin-bottom:12px">
-                      <span class="field-label">Brand Primary Color</span>
-                      <div class="color-input-wrap">
-                        <div class="color-swatch" id="primarySwatch" style="background:#C0392B"
-                          onclick="document.getElementById('primaryColorPicker').click()"></div>
-                        <input class="color-hex" id="primaryColorHex" value="#C0392B"
-                          oninput="syncColor('primary',this.value)">
-                        <input type="color" id="primaryColorPicker" value="#C0392B" style="display:none"
-                          oninput="syncColorPicker('primary',this.value)">
-                      </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:12px">
-                      <span class="field-label">Accent Color</span>
-                      <div class="color-input-wrap">
-                        <div class="color-swatch" id="accentSwatch" style="background:#4FC3F7"
-                          onclick="document.getElementById('accentColorPicker').click()"></div>
-                        <input class="color-hex" id="accentColorHex" value="#4FC3F7"
-                          oninput="syncColor('accent',this.value)">
-                        <input type="color" id="accentColorPicker" value="#4FC3F7" style="display:none"
-                          oninput="syncColorPicker('accent',this.value)">
-                      </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:12px"><span class="field-label">Support
-                        Email</span><input class="input" value="support@acme.com"></div>
-                    <div class="form-group" style="margin-bottom:16px"><span class="field-label">Message to
-                        Candidate</span><textarea class="input" rows="3"
-                        placeholder="You've been invited to interview for...">You've been selected to complete an AI-powered video interview. The process takes approximately 15-20 minutes.</textarea>
-                    </div>
-                    <button class="btn btn-primary btn-sm" onclick="showToast('Branding saved!')">Save Branding</button>
+                    <div class="section-title" style="margin:0">Notifications</div>
+                    <p class="settings-sub">Choose which email alerts you want for hiring activity.</p>
                   </div>
-                  <div>
-                    <div
-                      style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase">
-                      Preview</div>
-                    <div class="preview-card" id="brandPreview">
-                      <div class="preview-company" id="previewName">Acme Corp</div>
-                      <div
-                        style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-secondary);margin-bottom:6px">
-                        You're invited to interview for</div>
-                      <div
-                        style="font-family:Syne,sans-serif;font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:10px">
-                        Backend Developer</div>
-                      <div class="preview-chip">&#128197; Today at 3:00 PM PKT</div>
-                      <button class="preview-btn" id="previewBtn" style="background:#C0392B">Join Interview
-                        &rarr;</button>
-                    </div>
+                  <button class="btn btn-primary btn-sm" type="button" id="btn-save-notifications">Save Preferences</button>
+                </div>
+                <div class="wh-event-row">
+                  <label class="toggle">
+                    <input type="checkbox" id="notif-new-applicant" checked>
+                    <div class="toggle-track"></div>
+                    <div class="toggle-thumb"></div>
+                  </label>
+                  <div class="wh-event-info">
+                    <div class="wh-event-name">New applicant received</div>
+                    <div class="wh-event-desc">Email when a CV is submitted via form, API, or Gmail</div>
                   </div>
+                </div>
+                <div class="wh-event-row">
+                  <label class="toggle">
+                    <input type="checkbox" id="notif-interview-done" checked>
+                    <div class="toggle-track"></div>
+                    <div class="toggle-thumb"></div>
+                  </label>
+                  <div class="wh-event-info">
+                    <div class="wh-event-name">Interview completed</div>
+                    <div class="wh-event-desc">Email when an AI interview finishes and a score is ready</div>
+                  </div>
+                </div>
+                <div class="wh-event-row">
+                  <label class="toggle">
+                    <input type="checkbox" id="notif-daily-digest">
+                    <div class="toggle-track"></div>
+                    <div class="toggle-thumb"></div>
+                  </label>
+                  <div class="wh-event-info">
+                    <div class="wh-event-name">Daily digest</div>
+                    <div class="wh-event-desc">Morning summary of pipeline activity</div>
+                  </div>
+                </div>
+                <div class="settings-divider"></div>
+                <div class="settings-block-title">Report recipients</div>
+                <p class="settings-sub" style="margin-bottom:10px">Addresses that receive completed interview reports. Press Enter to add.</p>
+                <div class="tag-input-wrap" id="tagWrap">
+                  <input class="tag-input-inner" id="tagInput" placeholder="Add email address?" onkeydown="addTag(event)">
                 </div>
               </div>
-              <!-- Security Tab -->
-              <div class="settings-panel card" id="stab-security">
-                <div class="section-title">Security</div>
-                <div style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;margin-bottom:14px">Change
-                  Password</div>
-                <div class="form-group" style="margin-bottom:10px"><span class="field-label">Current
-                    Password</span><input class="input" type="password"
-                    placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></div>
-                <div class="form-group" style="margin-bottom:6px"><span class="field-label">New Password</span><input
-                    class="input" type="password" id="secNewPass" placeholder="Enter new password"
-                    oninput="updateSecStrength(this.value)"></div>
-                <div id="secStrengthBar"
-                  style="height:3px;border-radius:2px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:10px">
-                  <div id="secStrengthFill" style="height:100%;width:0;border-radius:2px;transition:all 300ms"></div>
-                </div>
-                <div class="form-group" style="margin-bottom:14px"><span class="field-label">Confirm New
-                    Password</span><input class="input" type="password" placeholder="Confirm new password"></div>
-                <button class="btn btn-primary btn-sm" onclick="showToast('Password updated!')">Update Password</button>
-                <div style="border-top:1px solid var(--border-dim);margin:20px 0"></div>
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-                  <div>
-                    <div
-                      style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;color:var(--text-primary)">
-                      Two-Factor Authentication</div>
-                    <div style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim);margin-top:3px">
-                      Authenticator app is connected</div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:10px"><span
-                      class="badge badge-completed">Enabled</span><button class="btn btn-ghost btn-sm">Update</button>
-                  </div>
-                </div>
-                <div style="border-top:1px solid var(--border-dim);margin:20px 0"></div>
-                <div style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;margin-bottom:12px">Active
-                  Sessions</div>
-                <div class="session-row">
-                  <div class="session-icon">&#128187;</div>
-                  <div class="session-info">
-                    <div class="session-device">Chrome &middot; Windows</div>
-                    <div class="session-meta">Lahore, PK &middot; 192.168.1.1</div>
-                  </div>
-                  <span class="badge badge-completed" style="font-size:8px">Current</span>
-                </div>
-                <div class="session-row">
-                  <div class="session-icon">&#128241;</div>
-                  <div class="session-info">
-                    <div class="session-device">Safari &middot; iPhone</div>
-                    <div class="session-meta">Lahore, PK &middot; 2 days ago</div>
-                  </div>
-                  <a
-                    style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--error-red);cursor:pointer">Revoke</a>
-                </div>
-                <button class="btn btn-danger btn-sm" style="margin-top:12px"
-                  onclick="showToast('All other sessions revoked!')">Revoke All Other Sessions</button>
-              </div>
-              <!-- Billing Tab -->
+
+              <!-- Billing -->
               <div class="settings-panel card" id="stab-billing">
                 <div class="section-title">Billing &amp; Plan</div>
-                <div class="card plan-card"
-                  style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:16px">
+                <p class="settings-sub" style="margin-bottom:18px">Usage is based on interviews started this month.</p>
+                <div class="card plan-card settings-plan-card">
                   <div>
-                    <span class="badge badge-progress" style="font-size:9px;margin-bottom:10px">GROWTH PLAN</span>
-                    <div style="font-family:Syne,sans-serif;font-weight:800;font-size:28px;margin-bottom:4px">$149<span
-                        style="font-size:16px;font-weight:400;color:var(--text-dim)"> / month</span></div>
-                    <div
-                      style="font-family:DM Sans,sans-serif;font-size:13px;color:var(--text-secondary);margin-bottom:10px">
-                      500 interviews / month</div>
-                    <div
-                      style="font-family:DM Sans,sans-serif;font-size:12px;color:var(--text-dim);display:flex;flex-direction:column;gap:5px">
-                      <span>&#10003; Webhook + Gmail + Form integration</span>
-                      <span>&#10003; Facial emotion + voice sentiment AI</span>
-                      <span>&#10003; Team access (up to 5 members)</span>
-                    </div>
-                  </div>
-                  <button class="btn btn-ghost btn-sm">Upgrade to Enterprise &rarr;</button>
-                </div>
-                <div class="card" style="margin-bottom:16px">
-                  <div style="font-family:DM Sans,sans-serif;font-weight:500;font-size:14px;margin-bottom:10px">
-                    Interviews Used This Month</div>
-                  <div><span style="font-family:Syne,sans-serif;font-weight:800;font-size:22px">238</span><span
-                      style="font-family:Syne,sans-serif;color:var(--text-dim);font-size:14px"> / 500</span></div>
-                  <div class="seg-bar" style="margin:10px 0">
-                    <div class="seg" style="width:56%;background:var(--accent-ice)"></div>
-                    <div class="seg" style="width:24%;background:var(--accent-blood)"></div>
-                    <div class="seg" style="width:15%;background:var(--accent-green)"></div>
-                  </div>
-                  <div class="bar-legend">
-                    <div class="legend-item">
-                      <div class="legend-dot" style="background:var(--accent-ice)"></div>Webhook (140)
-                    </div>
-                    <div class="legend-item">
-                      <div class="legend-dot" style="background:var(--accent-blood)"></div>Gmail (60)
-                    </div>
-                    <div class="legend-item">
-                      <div class="legend-dot" style="background:var(--accent-green)"></div>Form (38)
-                    </div>
+                    <span class="badge badge-progress" id="billing-plan-badge" style="font-size:9px;margin-bottom:10px">STARTER</span>
+                    <div class="settings-plan-name" id="billing-plan-name">Starter</div>
+                    <div class="settings-plan-limit" id="billing-plan-limit">50 interviews / month</div>
+                    <ul class="settings-plan-features">
+                      <li>Webhook, Gmail &amp; apply-form ingest</li>
+                      <li>Face emotion + voice analysis</li>
+                      <li>Face identity match (SFace)</li>
+                      <li>Session playback &amp; score reports</li>
+                    </ul>
                   </div>
                 </div>
-                <div class="card" style="padding:0;overflow:hidden">
-                  <div
-                    style="padding:14px 20px;border-bottom:1px solid var(--border-dim);font-family:Syne,sans-serif;font-weight:700;font-size:14px">
-                    Billing History</div>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Date</th>
-                        <th>Plan</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Invoice</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Mar 1, 2026</span></td>
-                        <td>Growth</td>
-                        <td style="font-family:JetBrains Mono,monospace;font-size:11px">$149.00</td>
-                        <td><span class="badge badge-completed" style="font-size:8px">Paid &#10003;</span></td>
-                        <td><a
-                            style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-ice);cursor:pointer">Download</a>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td><span style="font-family:JetBrains Mono,monospace;font-size:10px">Feb 1, 2026</span></td>
-                        <td>Growth</td>
-                        <td style="font-family:JetBrains Mono,monospace;font-size:11px">$149.00</td>
-                        <td><span class="badge badge-completed" style="font-size:8px">Paid &#10003;</span></td>
-                        <td><a
-                            style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent-ice);cursor:pointer">Download</a>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <!-- Team Tab -->
-              <div class="settings-panel card" id="stab-team">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-                  <div class="section-title" style="margin:0">Team Members</div>
-                  <button class="btn btn-primary btn-sm"
-                    onclick="document.getElementById('inviteOverlay').classList.add('open')">Invite Member +</button>
-                </div>
-                <div class="member-row">
-                  <div class="member-avatar" style="background:rgba(192,57,43,0.2);color:var(--accent-blood)">SK</div>
-                  <div class="member-info">
-                    <div class="member-name">Sara Khan</div>
-                    <div class="member-email">sara@acme.com</div>
+                <div class="card" style="margin-top:16px">
+                  <div class="settings-block-title">Interviews used this month</div>
+                  <div class="settings-usage-row">
+                    <span class="settings-usage-count" id="billing-usage-count">0</span>
+                    <span class="settings-usage-limit" id="billing-usage-limit"> / 50</span>
                   </div>
-                  <span class="badge"
-                    style="background:rgba(192,57,43,0.1);color:var(--accent-blood);border-color:rgba(192,57,43,0.25);font-size:8px">ADMIN</span>
-                  <div class="status-active">
-                    <div style="width:6px;height:6px;border-radius:50%;background:var(--accent-green)"></div>Active
+                  <div class="usage-bar-track" style="margin-top:12px">
+                    <div class="usage-bar-fill" id="billing-usage-bar" style="width:0%"></div>
                   </div>
-                  <button class="btn btn-ghost btn-xs">Settings</button>
-                </div>
-                <div class="member-row">
-                  <div class="member-avatar" style="background:rgba(79,195,247,0.2);color:var(--accent-ice)">AK</div>
-                  <div class="member-info">
-                    <div class="member-name">Ali Khan</div>
-                    <div class="member-email">ali@acme.com</div>
-                  </div>
-                  <span class="badge"
-                    style="background:rgba(79,195,247,0.1);color:var(--accent-ice);border-color:rgba(79,195,247,0.25);font-size:8px">MEMBER</span>
-                  <div class="status-active">
-                    <div style="width:6px;height:6px;border-radius:50%;background:var(--accent-green)"></div>Active
-                  </div>
-                  <button class="btn btn-danger btn-xs">Remove</button>
-                </div>
-                <div class="member-row">
-                  <div class="member-avatar" style="background:rgba(251,176,36,0.2);color:var(--accent-amber)">HM</div>
-                  <div class="member-info">
-                    <div class="member-name">Hira Malik</div>
-                    <div class="member-email">hira@acme.com</div>
-                  </div>
-                  <span class="badge"
-                    style="background:rgba(75,85,99,0.1);color:var(--text-dim);border-color:rgba(75,85,99,0.2);font-size:8px">VIEWER</span>
-                  <div class="status-active">
-                    <div style="width:6px;height:6px;border-radius:50%;background:var(--accent-amber)"></div>Pending
-                  </div>
-                  <button class="btn btn-ghost btn-xs">Resend Invite</button>
-                </div>
-                <div class="member-row">
-                  <div class="member-avatar" style="background:rgba(79,195,247,0.2);color:var(--accent-ice)">OS</div>
-                  <div class="member-info">
-                    <div class="member-name">Omar Shah</div>
-                    <div class="member-email">omar@acme.com</div>
-                  </div>
-                  <span class="badge"
-                    style="background:rgba(79,195,247,0.1);color:var(--accent-ice);border-color:rgba(79,195,247,0.25);font-size:8px">MEMBER</span>
-                  <div class="status-active">
-                    <div style="width:6px;height:6px;border-radius:50%;background:var(--accent-green)"></div>Active
-                  </div>
-                  <button class="btn btn-danger btn-xs">Remove</button>
+                  <div class="settings-sub" style="margin-top:8px" id="billing-usage-pct">0% of monthly quota</div>
                 </div>
               </div>
             </div>
           </div>
         </div><!-- end page-settings -->
-
-        <!-- Invite Modal Overlay -->
-        <div class="overlay" id="inviteOverlay" onclick="closeInviteOverlay(event)">
-          <div class="modal" onclick="event.stopPropagation()">
-            <div class="modal-title">Invite Team Member</div>
-            <div class="form-group" style="margin-bottom:12px"><span class="field-label">Email Address</span><input
-                class="input" placeholder="colleague@company.com"></div>
-            <div class="form-group"><span class="field-label">Role</span>
-              <select class="input" style="cursor:pointer">
-                <option>Admin</option>
-                <option selected>Member</option>
-                <option>Viewer</option>
-              </select>
-            </div>
-            <div class="modal-actions">
-              <button class="btn btn-ghost btn-sm"
-                onclick="document.getElementById('inviteOverlay').classList.remove('open')">Cancel</button>
-              <button class="btn btn-primary btn-sm"
-                onclick="document.getElementById('inviteOverlay').classList.remove('open');showToast('Invite sent!')">Send
-                Invite &rarr;</button>
-            </div>
-          </div>
-        </div>
 
         <!-- Toast -->
         <div class="toast" id="toast"></div>
@@ -1142,8 +739,25 @@
     </div><!-- end .main -->
   </div><!-- end .shell -->
 
-  <script src="../static/js/company_dashboard.js"></script>
-  <script src="../static/js/theme.js"></script>
+  <!-- Logout confirm (outside shell so it is never clipped) -->
+  <div class="overlay" id="logoutOverlay" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+    <div class="modal logout-modal">
+      <div class="logout-modal-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 8H2M6 4l-4 4 4 4M12 4v8" />
+        </svg>
+      </div>
+      <div class="modal-title" id="logout-title">Log out?</div>
+      <p class="logout-modal-text">You will need to sign in again to access your company dashboard.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-logout-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-logout-confirm">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/company_dashboard.js"></script>
+  <script src="/static/js/theme.js"></script>
 </body>
 
 </html>

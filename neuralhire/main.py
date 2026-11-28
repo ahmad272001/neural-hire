@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .database import connect_db, close_db
-from .routers import auth, company, ingest, dashboard, interview
+from .routers import auth, company, ingest, dashboard, interview, forms
 
 
 # ── Lifespan (startup / shutdown) ─────────────────────────────────────────────
@@ -15,7 +15,10 @@ async def lifespan(app: FastAPI):
     await connect_db()
     # Ensure CV upload directory exists
     from .config import settings
+    from .utils.rate_limit import limiter
     os.makedirs(settings.cv_upload_dir, exist_ok=True)
+    # Clear stale auth blocks from previous failed attempts (e.g. Mongo was down)
+    limiter.clear("auth:")
     yield
     await close_db()
 
@@ -56,11 +59,12 @@ if os.path.isdir(_STATIC_DIR):
 
 
 # ── Routers ───────────────────────────────────────────────────────────────────
-app.include_router(company.router)    
-app.include_router(auth.router)       
-app.include_router(ingest.router)     
-app.include_router(dashboard.router)   
-app.include_router(interview.router)   
+app.include_router(company.router)
+app.include_router(auth.router)
+app.include_router(ingest.router)
+app.include_router(dashboard.router)
+app.include_router(interview.router)
+app.include_router(forms.router)
 
 
 # ── Health check ──────────────────────────────────────────────────────────────

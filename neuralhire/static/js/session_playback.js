@@ -22,6 +22,7 @@
     knowledgeScore: document.getElementById("sp-knowledge-score"),
     faceScore: document.getElementById("sp-face-score"),
     voiceScore: document.getElementById("sp-voice-score"),
+    identityScore: document.getElementById("sp-identity-score"),
     turns: document.getElementById("sp-turns"),
     events: document.getElementById("sp-events"),
     progress: document.getElementById("sp-track-progress"),
@@ -212,6 +213,12 @@
       refs.knowledgeScore.textContent = asPct(report.knowledge_score);
       refs.faceScore.textContent = asPct(report.face_engagement_score);
       refs.voiceScore.textContent = asPct(report.voice_emotion_score);
+      var identity = report.identity_report || p.face_match || {};
+      if (refs.identityScore) {
+        refs.identityScore.textContent = asPct(
+          identity.avg_match_pct != null ? identity.avg_match_pct : identity.latest_match_pct
+        );
+      }
 
       refs.timelineCount.textContent = String(mergedEvents.length) + " points";
       refs.questionCount.textContent = String(turns.length) + " turns";

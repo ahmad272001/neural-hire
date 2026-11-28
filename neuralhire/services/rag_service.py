@@ -25,11 +25,11 @@ _openai_client: OpenAI | None = None
 def _get_qdrant_client() -> QdrantClient:
     global _qdrant_client
     if _qdrant_client is None:
+        # Older qdrant-client builds reject check_compatibility=...
         _qdrant_client = QdrantClient(
             url=settings.qdrant_url,
             api_key=settings.qdrant_api_key or None,
             timeout=30,
-            check_compatibility=False,
         )
     return _qdrant_client
 
@@ -224,8 +224,8 @@ def get_cv_context_for_interviewee(interviewee_id: str, limit: int = 8) -> list[
     if not settings.qdrant_url or not settings.qdrant_collection:
         return []
 
-    client = _get_qdrant_client()
     try:
+        client = _get_qdrant_client()
         result, _ = client.scroll(
             collection_name=settings.qdrant_collection,
             scroll_filter=Filter(
@@ -241,7 +241,7 @@ def get_cv_context_for_interviewee(interviewee_id: str, limit: int = 8) -> list[
             with_vectors=False,
         )
     except Exception as e:
-        # If payload indexing is not configured in Qdrant, continue with no context.
+        # Client init / payload index issues must not block interview start.
         print(f"[WARN] Qdrant context lookup failed: {e}")
         return []
     texts: list[str] = []

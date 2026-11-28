@@ -330,7 +330,11 @@ async def start_interview_session(token: str) -> dict[str, Any]:
     _ensure_dir(_ASSETS_ROOT)
     _ensure_dir(os.path.join(_ASSETS_ROOT, interviewee_id, "face"))
     _ensure_dir(os.path.join(_ASSETS_ROOT, interviewee_id, "voice"))
-    cv_chunks = get_cv_context_for_interviewee(interviewee_id, limit=10)
+    try:
+        cv_chunks = get_cv_context_for_interviewee(interviewee_id, limit=10)
+    except Exception as e:
+        print(f"[WARN] CV context unavailable at interview start: {e}")
+        cv_chunks = []
     questions = _seed_questions(doc)
     now = datetime.utcnow()
     await db.interviewees.update_one(
@@ -390,7 +394,8 @@ async def queue_face_emotion_frame(token: str, frame_b64: str) -> None:
         doc = await get_interviewee_by_token(token)
         if not doc:
             return
-        result = await asyncio.get_running_loop().run_in_executor(_executor, _analyze_face_emotion, frame_b64)
+        loop = asyncio.get_running_loop()
+        result = await loop.run_in_executor(_executor, _analyze_face_emotion, frame_b64)
         if not result:
             return
         ts = str(result.get("timestamp") or datetime.utcnow().isoformat())
@@ -398,6 +403,41 @@ async def queue_face_emotion_frame(token: str, frame_b64: str) -> None:
         if image_url:
             result["image_url"] = image_url
             result["image"] = image_url
+
+        # Identity check vs enrolled apply-form photo (DeepFace SFace)
+        face_match_update = {}
+        enrolled = doc.get("photo_path")
+        samples = ((doc.get("face_match") or {}).get("samples") or [])
+        should_check = bool(enrolled) and (len(samples) < 8) and (datetime.utcnow().second % 7 == 0)
+        if should_check:
+            from .face_identity_service import match_live_frame_to_photo
+            match = await loop.run_in_executor(
+                _executor, match_live_frame_to_photo, enrolled, frame_b64
+            )
+            if match:
+                result["face_match_pct"] = match["match_pct"]
+                result["face_verified"] = match["verified"]
+                sample = {
+                    "ts": ts,
+                    "match_pct": match["match_pct"],
+                    "verified": match["verified"],
+                    "distance": match["distance"],
+                    "model": match["model"],
+                }
+                face_match_update = {
+                    "face_match.latest_match_pct": match["match_pct"],
+                    "face_match.verified": match["verified"],
+                    "face_match.model": match["model"],
+                    "face_match.last_checked_at": datetime.utcnow(),
+                }
+                await db.interviewees.update_one(
+                    {"_id": doc["_id"]},
+                    {
+                        "$push": {"face_match.samples": sample},
+                        "$set": {**face_match_update, "updated_at": datetime.utcnow()},
+                    },
+                )
+
         safe_result = _to_bson_safe(result)
         await db.interviewees.update_one(
             {"_id": doc["_id"]},
@@ -534,6 +574,22 @@ async def submit_answer_and_get_next(
     arousal_vals = [float(r.get("arousal_proxy", 0.5)) for r in ser_results]
     voice_conf_vals = [float(r.get("confidence", 0.0)) for r in ser_results]
 
+    face_match_doc = (updated or {}).get("face_match") or {}
+    match_samples = face_match_doc.get("samples") or []
+    match_pcts = [int(s.get("match_pct", 0)) for s in match_samples if s.get("match_pct") is not None]
+    avg_match = round(mean(match_pcts)) if match_pcts else None
+    identity_report = {
+        "enrolled": bool(face_match_doc.get("enrolled") or (updated or {}).get("photo_path")),
+        "model": face_match_doc.get("model") or "SFace",
+        "avg_match_pct": avg_match,
+        "latest_match_pct": face_match_doc.get("latest_match_pct"),
+        "verified": bool(face_match_doc.get("verified")) if face_match_doc.get("verified") is not None else (
+            avg_match is not None and avg_match >= 70
+        ),
+        "samples_count": len(match_samples),
+        "samples": match_samples[-8:],
+    }
+
     per_answer_breakdown = []
     for a in all_answers:
         q_idx = int(a.get("question_index", -1))
@@ -553,6 +609,7 @@ async def submit_answer_and_get_next(
         "voice_emotion_score": voice_emotion_score,
         "final_score": final_score,
         "per_answer_breakdown": per_answer_breakdown,
+        "identity_report": identity_report,
         "face_report": {
             "timeline_count": len(face_timeline),
             "emotion_distribution": _emotion_distribution(face_timeline),
@@ -569,6 +626,9 @@ async def submit_answer_and_get_next(
         },
         "recommendation": recommendation,
     }
+    identity_note = (
+        f" Face match {avg_match}%." if avg_match is not None else " Face match N/A."
+    )
     await db.interviewees.update_one(
         {"_id": doc["_id"]},
         {
@@ -578,8 +638,12 @@ async def submit_answer_and_get_next(
                 "ai_score": final_score,
                 "voice_score": voice_emotion_score,
                 "emotion_dominant": "engaged" if face_engagement_score >= 60 else "neutral",
-                "summary": f"Recommendation: {recommendation}. Knowledge {knowledge_score}, face {face_engagement_score}, voice {voice_emotion_score}.",
+                "summary": (
+                    f"Recommendation: {recommendation}. Knowledge {knowledge_score}, "
+                    f"face {face_engagement_score}, voice {voice_emotion_score}.{identity_note}"
+                ),
                 "score_report": report,
+                "face_match.avg_match_pct": avg_match,
                 "updated_at": datetime.utcnow(),
             }
         },

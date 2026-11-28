@@ -351,6 +351,9 @@ html[data-theme="light"] nav.scrolled {
 }
 
 .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     padding: 7px 14px;
@@ -366,6 +369,13 @@ html[data-theme="light"] nav.scrolled {
     border-color: var(--border-glow);
     background: var(--glow-red);
     color: var(--text-primary)
+}
+
+.pill-ico,
+.btn-ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0
 }
 
 .stats-row {
@@ -480,8 +490,20 @@ section {
 }
 
 .flow-node-icon {
-    font-size: 24px;
-    margin-bottom: 10px
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(192, 57, 43, 0.08);
+    color: var(--accent-blood)
+}
+
+.flow-node-icon svg {
+    width: 22px;
+    height: 22px
 }
 
 .flow-node-title {
@@ -571,7 +593,19 @@ section {
 }
 
 .int-card-icon {
-    font-size: 20px
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(192, 57, 43, 0.08);
+    color: var(--accent-blood)
+}
+
+.int-card-icon svg {
+    width: 16px;
+    height: 16px
 }
 
 .int-card-title {

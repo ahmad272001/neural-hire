@@ -218,7 +218,12 @@
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload),
       }).then(res => res.json().then(data => ({ok: res.ok, data}))).then(({ok, data}) => {
         if (ok) { btnNext.innerHTML = '✓ Account created!'; btnNext.classList.add('btn-success'); setTimeout(() => { btnNext.textContent='Redirecting…'; window.location.href='/signin'; }, 1200); }
-        else { btnNext.disabled=false; btnNext.textContent='Create Account →'; alert(data.detail || 'Signup failed.'); }
+        else {
+          btnNext.disabled=false; btnNext.textContent='Create Account →';
+          let detail = data.detail;
+          if (Array.isArray(detail)) detail = detail.map(d => d.msg || JSON.stringify(d)).join('; ');
+          alert(detail || 'Signup failed.');
+        }
       }).catch(() => { btnNext.disabled=false; btnNext.textContent='Create Account →'; alert('Network error.'); });
     }
 

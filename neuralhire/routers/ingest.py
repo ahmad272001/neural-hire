@@ -81,7 +81,8 @@ async def ingest_interviewee(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key missing")
 
     # ── 2. Look up company ────────────────────────────────────────────────────
-    company = await db.companies.find_one({"api_key": api_key})
+    from ..services.api_key_service import validate_api_key
+    company = await validate_api_key(api_key)
     if not company:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid API key")
     if not company.get("is_active", True):

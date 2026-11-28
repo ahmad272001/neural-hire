@@ -109,29 +109,40 @@ async def login_company(email: str, password: str) -> dict:
     4. Return JWT + company metadata
     """
     db = get_db()
+    if db is None:
+        raise RuntimeError("Database is not connected. Start MongoDB and restart the server.")
 
-    # 1. Find company
-    company = await db.companies.find_one({"email": email})
-    if not company:
-        raise ValueError("Invalid email or password")
+    try:
+        # 1. Find company
+        company = await db.companies.find_one({"email": email})
+        if not company:
+            raise ValueError("Invalid email or password")
 
-    if not company.get("is_active", True):
-        raise ValueError("Account suspended. Contact support.")
+        if not company.get("is_active", True):
+            raise ValueError("Account suspended. Contact support.")
 
-    # 2. Find credential
-    cred = await db.credentials.find_one({"email": email})
-    if not cred:
-        raise ValueError("Invalid email or password")
+        # 2. Find credential
+        cred = await db.credentials.find_one({"email": email})
+        if not cred:
+            raise ValueError("Invalid email or password")
 
-    # 3. Verify password
-    if not verify_password(password, cred["password_hash"]):
-        raise ValueError("Invalid email or password")
+        # 3. Verify password
+        if not verify_password(password, cred["password_hash"]):
+            raise ValueError("Invalid email or password")
 
-    # 4. Update last_login
-    await db.credentials.update_one(
-        {"email": email},
-        {"$set": {"last_login": datetime.utcnow()}},
-    )
+        # 4. Update last_login
+        await db.credentials.update_one(
+            {"email": email},
+            {"$set": {"last_login": datetime.utcnow()}},
+        )
+    except ValueError:
+        raise
+    except Exception as e:
+        # Surface DB connectivity problems clearly (timeouts, refused connection)
+        msg = str(e).lower()
+        if "localhost:27017" in msg or "server selection" in msg or "actively refused" in msg:
+            raise RuntimeError("Database is not connected. Start MongoDB and try again.") from e
+        raise
 
     # 5. Create JWT
     token_data = {
