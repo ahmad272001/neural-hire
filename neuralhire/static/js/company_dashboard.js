@@ -667,6 +667,26 @@
     window.refreshEmbedPreview = refreshEmbedPreview;
     window.refreshEmbedCode = refreshEmbedCode;
     window.publishApplyForm = publishApplyForm;
+
+    async function startPlanCheckout(plan) {
+      const msg = document.getElementById('billing-checkout-msg');
+      if (msg) msg.textContent = 'Creating checkout…';
+      try {
+        const res = await fetch('/api/v1/billing/checkout', {
+          method: 'POST',
+          headers: authTokenHeaders(),
+          body: JSON.stringify({ plan })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Checkout failed');
+        if (msg) msg.textContent = 'Redirecting to payment…';
+        window.location.href = data.checkout_url;
+      } catch (err) {
+        if (msg) msg.textContent = err.message || 'Checkout failed';
+        if (window.showToast) showToast(err.message || 'Checkout failed');
+      }
+    }
+    window.startPlanCheckout = startPlanCheckout;
     window.copyApplyLink = copyApplyLink;
     window.toggleApplyForm = toggleApplyForm;
 
@@ -791,8 +811,9 @@
           if (usageBar) usageBar.style.width = Math.min(100, pct) + '%';
 
           const plan = (data.plan || 'starter').toLowerCase();
+          setText('sidebar-plan-badge', plan.toUpperCase());
           setText('billing-plan-badge', plan.toUpperCase());
-          setText('billing-plan-name', plan);
+          setText('billing-plan-name', plan.charAt(0).toUpperCase() + plan.slice(1));
           setText('billing-plan-limit', limit + ' interviews / month');
           setText('billing-usage-count', String(count));
           setText('billing-usage-limit', ' / ' + limit);
@@ -841,6 +862,7 @@
         const face = report.face_report || {};
         const voice = report.voice_report || {};
         const identity = report.identity_report || {};
+        const integrity = report.integrity_report || {};
         const samples = (face.sample_images || []).slice(-6);
         const voiceSamples = (voice.per_answer_ser || []).slice(-8);
         const sampleImgsHtml = samples.length
@@ -880,6 +902,12 @@
             <div class="report-meta">Checks: ${identity.samples_count || 0}</div>
           </div>
           <div class="report-section">
+            <h4 style="margin:0 0 8px 0;font-family:var(--font-ui),sans-serif;font-size:15px;">Integrity (browser focus)</h4>
+            <div class="report-meta" style="${integrity.flagged ? 'color:#ef4444;font-weight:600' : ''}">${integrity.summary || 'No integrity data.'}</div>
+            <div class="report-meta">Tab/window leaves: ${integrity.tab_leave_count != null ? integrity.tab_leave_count : 0} · Events logged: ${integrity.event_count != null ? integrity.event_count : 0}</div>
+            ${(integrity.events || []).slice(-8).map((ev) => `<div class="report-meta">• ${ev.type || 'event'}${ev.detail ? ' — ' + ev.detail : ''}${ev.at ? ' · ' + new Date(ev.at).toLocaleString() : ''}${ev.question_index != null ? ' · Q' + (Number(ev.question_index) + 1) : ''}</div>`).join('')}
+          </div>
+          <div class="report-section">
             <h4 style="margin:0 0 8px 0;font-family:var(--font-ui),sans-serif;font-size:15px;">Face Emotion Report</h4>
             <div class="report-meta">Timeline points: ${face.timeline_count || 0}</div>
             <div class="report-meta">Distribution: ${JSON.stringify(face.emotion_distribution || {})}</div>
@@ -904,8 +932,20 @@
         content.innerHTML = '<div class="muted-text" style="padding:16px">Loading full report…</div>';
         modal.style.display = 'flex';
 
-        let report = item && item.score_report ? item.score_report : null;
+        let report = item && item.score_report ? Object.assign({}, item.score_report) : null;
         let meta = { name: item && item.name, email: item && item.email };
+        if (report && !report.integrity_report && item.proctoring) {
+          const leaves = item.proctoring.tab_leave_count || 0;
+          report.integrity_report = {
+            tab_leave_count: leaves,
+            event_count: item.proctoring.event_count || 0,
+            flagged: leaves > 0,
+            events: item.proctoring.events || [],
+            summary: leaves > 0
+              ? `Candidate left the interview tab/window ${leaves} time(s).`
+              : 'No tab or window leave events detected.',
+          };
+        }
         const id = item && item._id;
 
         if (id) {
@@ -1186,9 +1226,15 @@
           const report = item.score_report || null;
           const score = report && report.final_score != null ? report.final_score : item.ai_score;
           const emotion = report ? `face:${report.face_engagement_score} voice:${report.voice_emotion_score}` : (item.emotion_dominant || '—');
+          const leaveCount = (report && report.integrity_report && report.integrity_report.tab_leave_count != null)
+            ? report.integrity_report.tab_leave_count
+            : ((item.proctoring && item.proctoring.tab_leave_count) || 0);
+          const leaveFlag = leaveCount > 0
+            ? `<div class="sub" style="color:#ef4444;font-weight:600">Left tab ${leaveCount}×</div>`
+            : '';
           const badgeMap = { completed: 'badge-completed', scheduled: 'badge-scheduled', in_progress: 'badge-progress', queued: 'badge-queued', failed: 'badge-failed' };
           return `<tr data-status="${status}" data-name="${name.toLowerCase()}">
-            <td><div class="td-name"><div class="row-avatar" style="background:rgba(79,195,247,0.18);color:var(--accent-ice)">${initials}</div><div class="name-block"><div class="name">${name}</div><div class="sub">${email}</div></div></div></td>
+            <td><div class="td-name"><div class="row-avatar" style="background:rgba(79,195,247,0.18);color:var(--accent-ice)">${initials}</div><div class="name-block"><div class="name">${name}</div><div class="sub">${email}</div>${leaveFlag}</div></div></td>
             <td>${applicantSourceLabel(item)}</td>
             <td><span style="font-family:JetBrains Mono,monospace;font-size:11px">${item.created_at ? new Date(item.created_at).toLocaleString() : '—'}</span></td>
             <td>—</td>

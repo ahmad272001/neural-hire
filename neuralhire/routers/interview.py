@@ -14,6 +14,7 @@ from ..services.interview_service import (
     get_interviewee_by_token,
     queue_face_emotion_frame,
     queue_voice_ser,
+    record_proctor_event,
     start_interview_session,
     submit_answer_and_get_next,
 )
@@ -42,6 +43,11 @@ class TTSRequest(BaseModel):
 
 class FaceFrameRequest(BaseModel):
     frame: str = Field(..., min_length=16)
+
+
+class ProctorEventRequest(BaseModel):
+    event_type: str = Field(default="tab_leave", min_length=1, max_length=40)
+    detail: str = Field(default="", max_length=200)
 
 
 @router.get("/interview/{token}", response_class=FileResponse)
@@ -83,6 +89,18 @@ async def push_metrics(token: str, payload: MetricsRequest):
         return {"success": True}
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.post("/api/v1/interview/{token}/proctor")
+async def push_proctor_event(token: str, payload: ProctorEventRequest):
+    """Record tab/window leave events for recruiter integrity review."""
+    try:
+        data = await record_proctor_event(token, payload.event_type, payload.detail)
+        return {"success": True, **data}
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Proctor event failed: {e}")
 
 
 @router.post("/api/v1/interview/{token}/stt")

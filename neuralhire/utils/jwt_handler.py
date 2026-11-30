@@ -62,4 +62,24 @@ async def get_current_company(
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if payload.get("role") == "platform_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Platform admin token cannot access company endpoints",
+        )
+    return payload
+
+
+async def get_current_admin(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict:
+    """FastAPI dependency — requires a platform_admin JWT."""
+    token = credentials.credentials
+    payload = decode_token(token)
+    if not payload or payload.get("role") != "platform_admin":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin authentication required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return payload

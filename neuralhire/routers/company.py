@@ -68,3 +68,27 @@ async def playback():
 async def apply_form_page(form_id: str):
     """Public candidate apply form (shareable link)."""
     return _template("apply_form.html")
+
+
+@router.get("/admin/signin", response_class=FileResponse)
+async def admin_signin_page():
+    """Platform admin login (NeuralHire operators)."""
+    return _template("admin_signin.html")
+
+
+@router.get("/admin", response_class=FileResponse)
+async def admin_dashboard_page():
+    """Platform admin console for companies, plans, and access."""
+    return _template("admin_dashboard.html")
+
+
+@router.get("/checkout", response_class=FileResponse)
+async def checkout_page():
+    """Company plan checkout / payment page (demo fallback)."""
+    return _template("checkout.html")
+
+
+@router.get("/checkout/success", response_class=FileResponse)
+async def checkout_success_page():
+    """Stripe Checkout return URL — confirms payment and upgrades plan."""
+    return _template("checkout_success.html")

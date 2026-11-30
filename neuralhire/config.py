@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     elevenlabs_api_key: str = ""
     elevenlabs_voice_id: str = "EXAVITQu4vr4xnSDxMaL"
 
+    # ── Platform admin (NeuralHire operators, not company users) ──
+    admin_email: str = "admin@neuralhire.com"
+    admin_password: str = "AdminPass123"
+
+    # ── Stripe billing ────────────────────────────────────────────
+    stripe_secret_key: str = ""
+    stripe_publishable_key: str = ""
+
     class Config:
         env_file = _ENV_FILE          # ← absolute path, always finds neuralhire/.env
         env_file_encoding = "utf-8"

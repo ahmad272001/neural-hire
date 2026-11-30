@@ -28,6 +28,24 @@ body {
 }
 .left-panel h1 { margin: 0 0 8px; font-size: 22px; }
 .left-panel p { margin: 0 0 16px; color: var(--muted); }
+.proctor-hint {
+  margin: -8px 0 16px !important;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #fbbf24 !important;
+}
+.proctor-banner {
+  display: none;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(127, 29, 29, 0.35);
+  color: #fecaca;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.proctor-banner.show { display: block; }
 
 .camera-wrap {
   background: #000;

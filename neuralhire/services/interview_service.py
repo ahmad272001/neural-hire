@@ -351,6 +351,13 @@ async def start_interview_session(token: str) -> dict[str, Any]:
                 "session_mode": "voice_rag_agent",
                 "emotion_data": {"timeline": []},
                 "voice_data": {"ser_results": []},
+                "proctoring": {
+                    "tab_leave_count": 0,
+                    "event_count": 0,
+                    "events": [],
+                    "last_event_at": None,
+                    "last_event_type": None,
+                },
                 "score_report": None,
             }
         },
@@ -360,6 +367,51 @@ async def start_interview_session(token: str) -> dict[str, Any]:
         "question_index": 0,
         "question": questions[0],
         "total_questions": MAX_QUESTIONS,
+    }
+
+
+async def record_proctor_event(token: str, event_type: str, detail: str | None = None) -> dict:
+    """
+    Record browser focus / tab-leave events during an active interview.
+    Visible later to recruiters in the interview report.
+    """
+    db = get_db()
+    doc = await get_interviewee_by_token(token)
+    if not doc:
+        raise ValueError("Invalid interview link")
+    if doc.get("status") in {"completed", "failed"}:
+        return {"recorded": False, "reason": "session_closed"}
+
+    now = datetime.utcnow()
+    event = {
+        "type": (event_type or "tab_leave")[:40],
+        "detail": (detail or "")[:200],
+        "at": now.isoformat(),
+        "question_index": int(doc.get("session_current_index") or 0),
+    }
+    leave_types = {"tab_leave", "window_blur", "page_hide", "visibility_hidden"}
+    inc = {"proctoring.event_count": 1}
+    if event["type"] in leave_types:
+        inc["proctoring.tab_leave_count"] = 1
+
+    await db.interviewees.update_one(
+        {"_id": doc["_id"]},
+        {
+            "$push": {"proctoring.events": {"$each": [event], "$slice": -50}},
+            "$inc": inc,
+            "$set": {
+                "proctoring.last_event_at": now,
+                "proctoring.last_event_type": event["type"],
+                "updated_at": now,
+            },
+        },
+    )
+    updated = await get_interviewee_by_token(token)
+    proctoring = (updated or {}).get("proctoring") or {}
+    return {
+        "recorded": True,
+        "tab_leave_count": int(proctoring.get("tab_leave_count") or 0),
+        "event_count": int(proctoring.get("event_count") or 0),
     }
 
 
@@ -603,6 +655,20 @@ async def submit_answer_and_get_next(
             "voice_emotion": ser_for_answer[0] if ser_for_answer else None,
         })
 
+    proctoring = (updated or {}).get("proctoring") or {}
+    tab_leaves = int(proctoring.get("tab_leave_count") or 0)
+    integrity_report = {
+        "tab_leave_count": tab_leaves,
+        "event_count": int(proctoring.get("event_count") or 0),
+        "flagged": tab_leaves > 0,
+        "events": (proctoring.get("events") or [])[-20:],
+        "summary": (
+            f"Candidate left the interview tab/window {tab_leaves} time(s)."
+            if tab_leaves > 0
+            else "No tab or window leave events detected."
+        ),
+    }
+
     report = {
         "knowledge_score": knowledge_score,
         "face_engagement_score": face_engagement_score,
@@ -610,6 +676,7 @@ async def submit_answer_and_get_next(
         "final_score": final_score,
         "per_answer_breakdown": per_answer_breakdown,
         "identity_report": identity_report,
+        "integrity_report": integrity_report,
         "face_report": {
             "timeline_count": len(face_timeline),
             "emotion_distribution": _emotion_distribution(face_timeline),

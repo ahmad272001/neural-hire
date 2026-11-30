@@ -19,7 +19,7 @@ from ..config import settings
 PLAN_LIMITS = {
     "starter": 50,
     "growth": 500,
-    "enterprise": 999_999,
+    "enterprise": 1000,
 }
 
 

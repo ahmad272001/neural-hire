@@ -33,7 +33,7 @@
       <div class="sidebar-company">
         <div class="company-avatar" id="sidebar-avatar">...</div>
         <span class="company-name" id="sidebar-company-name">Loading...</span>
-        <span class="pro-badge">&#10003; PRO</span>
+        <span class="pro-badge" id="sidebar-plan-badge">STARTER</span>
       </div>
       <nav class="sidebar-nav">
         <div class="nav-section">Overview</div>
@@ -715,6 +715,14 @@
                       <li>Session playback &amp; score reports</li>
                     </ul>
                   </div>
+                </div>
+                <div class="card" style="margin-top:16px">
+                  <div class="settings-block-title">Upgrade plan</div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+                    <button type="button" class="btn btn-primary btn-sm" id="upgrade-growth-btn" onclick="startPlanCheckout('growth')">Upgrade to Growth - $149/mo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="upgrade-enterprise-btn" onclick="startPlanCheckout('enterprise')">Upgrade to Enterprise - $499/mo</button>
+                  </div>
+                  <div class="settings-sub" id="billing-checkout-msg" style="margin-top:10px"></div>
                 </div>
                 <div class="card" style="margin-top:16px">
                   <div class="settings-block-title">Interviews used this month</div>

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .database import connect_db, close_db
-from .routers import auth, company, ingest, dashboard, interview, forms
+from .routers import auth, company, ingest, dashboard, interview, forms, admin, billing
 
 
 # ── Lifespan (startup / shutdown) ─────────────────────────────────────────────
@@ -65,6 +65,8 @@ app.include_router(ingest.router)
 app.include_router(dashboard.router)
 app.include_router(interview.router)
 app.include_router(forms.router)
+app.include_router(admin.router)
+app.include_router(billing.router)
 
 
 # ── Health check ──────────────────────────────────────────────────────────────

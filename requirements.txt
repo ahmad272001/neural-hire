@@ -44,3 +44,4 @@ deepface>=0.0.93
 speechbrain>=1.0.0
 elevenlabs>=1.8.0
 tf-keras>=2.21.0
+stripe>=11.0.0

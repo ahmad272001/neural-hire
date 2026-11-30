@@ -30,6 +30,7 @@ _LIST_PROJECT = {
     "score_report": 1,
     "face_match": 1,
     "photo_path": 1,
+    "proctoring": 1,
 }
 
 

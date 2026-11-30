@@ -12,6 +12,7 @@
   const faceMetric = document.getElementById("faceMetric");
   const voiceMetric = document.getElementById("voiceMetric");
   const statusBar = document.getElementById("statusBar");
+  const proctorBanner = document.getElementById("proctorBanner");
 
   let currentQuestion = "";
   let mediaRecorder = null;
@@ -28,6 +29,9 @@
   let voiceThreshold = 0.03;
   let lastVoiceMs = Date.now();
   let hasSpokenInCurrentAnswer = false;
+  let interviewActive = false;
+  let tabLeaveCount = 0;
+  let lastProctorSentAt = 0;
 
   const setStatus = (txt) => { statusBar.textContent = txt; };
   const parseJsonSafe = async (res) => {
@@ -65,17 +69,85 @@
     }
   };
 
+  function showProctorBanner(count) {
+    if (!proctorBanner) return;
+    proctorBanner.textContent = `Warning: you left this interview tab/window (${count} time${count === 1 ? "" : "s"}). This is recorded for the recruiter.`;
+    proctorBanner.classList.add("show");
+  }
+
+  async function reportProctorEvent(eventType, detail) {
+    if (!interviewActive) return;
+    const now = Date.now();
+    // Debounce rapid blur/visibility pairs from the same leave.
+    if (now - lastProctorSentAt < 1500) return;
+    lastProctorSentAt = now;
+    try {
+      const res = await fetch(`/api/v1/interview/${token}/proctor`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event_type: eventType, detail: detail || "" }),
+        keepalive: true,
+      });
+      const data = await parseJsonSafe(res);
+      if (res.ok && data.recorded) {
+        tabLeaveCount = Number(data.tab_leave_count || tabLeaveCount + 1);
+        showProctorBanner(tabLeaveCount);
+      }
+    } catch (_) {
+      tabLeaveCount += 1;
+      showProctorBanner(tabLeaveCount);
+    }
+  }
+
+  function setupProctoring() {
+    const onLeave = (type, detail) => {
+      if (!interviewActive) return;
+      reportProctorEvent(type, detail);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        onLeave("visibility_hidden", "Tab or window became hidden");
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      onLeave("page_hide", "Page hide / navigate away");
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!interviewActive) return;
+      e.preventDefault();
+      e.returnValue = "Your interview is still in progress. Leaving will be recorded.";
+      return e.returnValue;
+    });
+
+    // Best-effort lock: block common open-new-tab shortcuts where possible.
+    window.addEventListener("keydown", (e) => {
+      if (!interviewActive) return;
+      const key = (e.key || "").toLowerCase();
+      const block =
+        (e.ctrlKey || e.metaKey) && ["t", "n", "w"].includes(key);
+      if (block || key === "f5" || (e.altKey && key === "tab")) {
+        e.preventDefault();
+        setStatus("Stay on this interview page. Leaving is reported to the recruiter.");
+      }
+    });
+  }
+
   async function startInterview() {
     const res = await fetch(`/api/v1/interview/${token}/start`, { method: "POST" });
     const data = await parseJsonSafe(res);
     if (!res.ok || !data.success) throw new Error(data.detail || "Failed to start interview");
+    interviewActive = true;
+    setupProctoring();
     candidateLabel.textContent = `Candidate: ${data.candidate_name || "Interviewee"}`;
     qIndex.textContent = `Question ${data.question_index + 1}`;
     qTotal.textContent = `/ ${data.total_questions}`;
     currentQuestion = data.question || "";
     questionText.textContent = currentQuestion;
     await speakQuestion(data.question);
-    setStatus("Interview started.");
+    setStatus("Interview started. Stay on this page.");
   }
 
   async function submitTranscript(transcript) {
@@ -99,6 +171,7 @@
       }
 
       if (data.completed) {
+        interviewActive = false;
         qIndex.textContent = "Completed";
         questionText.textContent = "Interview completed. Thank you.";
         answerInput.value = "";
@@ -159,6 +232,7 @@
   }
 
   function shutdownInterviewScreen() {
+    interviewActive = false;
     stopFaceFrameStream();
     if (silenceInterval) {
       clearInterval(silenceInterval);
@@ -170,7 +244,10 @@
       cameraEl.srcObject = null;
     }
     if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
-    document.body.innerHTML = "<div style=\"min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050507;color:#f5f5f7;font-family:DM Sans,sans-serif;\"><div style=\"text-align:center;max-width:560px;padding:24px;\"><h2 style=\"font-family:Syne,sans-serif;margin-bottom:10px;\">Interview Completed</h2><p style=\"opacity:0.85;\">Your session is now closed. You can safely close this page.</p></div></div>";
+    const leaveNote = tabLeaveCount > 0
+      ? `<p style="opacity:0.75;margin-top:10px;font-size:13px;">Tab leaves recorded during session: ${tabLeaveCount}</p>`
+      : "";
+    document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050507;color:#f5f5f7;font-family:DM Sans,sans-serif;"><div style="text-align:center;max-width:560px;padding:24px;"><h2 style="font-family:Syne,sans-serif;margin-bottom:10px;">Interview Completed</h2><p style="opacity:0.85;">Your session is now closed. You can safely close this page.</p>${leaveNote}</div></div>`;
   }
 
   async function sendAudioForTranscription(blob) {
