@@ -14,8 +14,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
     rel="stylesheet" />
-
-  <link rel="stylesheet" href="../static/css/company_signup.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem("nh_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/company_signup.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
 </head>
 
 <body>
@@ -40,10 +47,10 @@
       </svg>
 
       <!-- Logo -->
-      <div class="logo-row">
+      <a class="logo-row" href="/" aria-label="Go to NeuralHire home">
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="logo-text">NeuralHire</span>
-      </div>
+      </a>
 
       <!-- Terminal card -->
       <div class="terminal-card" role="img" aria-label="API usage preview">
@@ -117,15 +124,6 @@
             <span class="field-error" id="err-email">✕ Enter a valid email address</span>
           </div>
 
-          <div class="divider">
-            <div class="divider-line"></div><span class="divider-text">OR</span>
-            <div class="divider-line"></div>
-          </div>
-
-          <button class="btn-google" id="btn-google-1" type="button">
-            <span class="google-icon" aria-hidden="true"></span>
-            Sign up with Google Workspace
-          </button>
         </div>
 
         <!-- ──────────────────────────────────────────────
@@ -248,7 +246,8 @@
 
   </div><!-- /.page-grid -->
 
- <script src="../static/js/company_signup.js"></script>
+ <script src="/static/js/company_signup.js"></script>
+ <script src="/static/js/theme.js"></script>
   
 </body>
 

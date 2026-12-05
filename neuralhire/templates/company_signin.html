@@ -14,7 +14,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="../static/css/company_dashboard.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem("nh_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/company_signin.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
 </head>
 
 <body>
@@ -30,12 +38,12 @@
     <aside id="panel-brand" aria-label="Brand panel">
 
       <!-- Logo -->
-      <div class="logo-row">
+      <a class="logo-row" href="/" aria-label="Go to NeuralHire home">
         <span class="logo-dot" aria-hidden="true"></span>
         <span class="logo-text">NeuralHire</span>
         <!-- Mobile only: shows free tier hint next to logo -->
         <span class="mobile-hint">50 FREE INTERVIEWS / MO</span>
-      </div>
+      </a>
 
       <!-- Brand copy — hidden on mobile -->
       <div class="brand-copy">
@@ -85,7 +93,7 @@
         <h1 class="form-title">Welcome back</h1>
         <p class="form-subtitle">
           Don't have an account?&nbsp;
-          <a href="#" id="link-register">Start free →</a>
+          <a href="/signup" id="link-register">Start free →</a>
         </p>
 
         <!-- ── Sign In Form ── -->
@@ -141,24 +149,6 @@
 
         </form>
 
-        <!-- Divider -->
-        <div class="divider" aria-hidden="true">
-          <div class="divider-line"></div>
-          <span class="divider-text">OR</span>
-          <div class="divider-line"></div>
-        </div>
-
-        <!-- Google SSO -->
-        <button id="btn-google" type="button" aria-label="Sign in with Google Workspace">
-          <div class="google-icon" aria-hidden="true"></div>
-          Sign up
-        </button>
-
-        <!-- Trust line -->
-        <p class="trust-line">
-          🔒&nbsp; SOC2 compliant · Data encrypted in transit · GDPR ready
-        </p>
-
       </div><!-- /.form-inner -->
 
     </main>
@@ -168,7 +158,8 @@
   <!-- ══════════════════════════════════════════════════════════════════
        JAVASCRIPT
   ══════════════════════════════════════════════════════════════════ -->
- <script src="../static/js/company_signin.js"></script>
+ <script src="/static/js/company_signin.js"></script>
+ <script src="/static/js/theme.js"></script>
 </body>
 
 </html>

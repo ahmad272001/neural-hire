@@ -11,7 +11,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="../static/css/landing.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem("nh_theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/landing.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
 </head>
 
 <body>
@@ -47,14 +55,32 @@
       <div class="hero-ctas">
         <a href="/signup" class="cta-primary">Get Your API Key →</a>
         <button class="cta-secondary"
-          onclick="document.getElementById('howto').scrollIntoView({behavior:'smooth'})">▶&nbsp; See Live Demo</button>
+          onclick="document.getElementById('howto').scrollIntoView({behavior:'smooth'})">
+          <svg class="btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3.5l9 4.5-9 4.5V3.5z"/></svg>
+          See how it works
+        </button>
       </div>
       <div class="integration-pills">
-        <span class="pill" onclick="scrollTo('integration')">⚡ Webhook</span>
-        <span class="pill" onclick="scrollTo('integration')">🔗 REST API</span>
-        <span class="pill" onclick="scrollTo('integration')">📧 Gmail</span>
-        <span class="pill" onclick="scrollTo('integration')">📋 ATS Sync</span>
-        <span class="pill" onclick="scrollTo('integration')">🔌 Zapier</span>
+        <span class="pill" onclick="scrollTo('integration')">
+          <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h7M8 4l4 4-4 4"/><path d="M2 3v10"/></svg>
+          Webhook
+        </span>
+        <span class="pill" onclick="scrollTo('integration')">
+          <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h6M5 10h4"/></svg>
+          REST API
+        </span>
+        <span class="pill" onclick="scrollTo('integration')">
+          <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/><path d="M5 9h3"/></svg>
+          Gmail
+        </span>
+        <span class="pill" onclick="scrollTo('integration')">
+          <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v9H3z"/><path d="M6 4V3h4v1M6 8h4M6 11h3"/></svg>
+          ATS Sync
+        </span>
+        <span class="pill" onclick="scrollTo('integration')">
+          <svg class="pill-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H4a1 1 0 00-1 1v2M10 3h2a1 1 0 011 1v2M6 13H4a1 1 0 01-1-1v-2M10 13h2a1 1 0 001-1v-2"/></svg>
+          Zapier
+        </span>
       </div>
       <div class="stats-row">
         <div class="stat">
@@ -84,7 +110,9 @@
       <!-- FLOW DIAGRAM -->
       <div class="flow-diagram reveal">
         <div class="flow-node">
-          <div class="flow-node-icon">📋 📧 🔗</div>
+          <div class="flow-node-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          </div>
           <div class="flow-node-title">Your System</div>
           <div class="flow-node-label">Candidate applies anywhere</div>
         </div>
@@ -95,7 +123,9 @@
           </svg>
         </div>
         <div class="flow-node">
-          <div class="flow-node-icon">⚡</div>
+          <div class="flow-node-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h10M12 7l5 5-5 5"/><path d="M4 5v14"/></svg>
+          </div>
           <div class="flow-node-title">Webhook Trigger</div>
           <div class="flow-node-code">POST /webhook/applicant</div>
           <div class="flow-node-label"
@@ -116,9 +146,11 @@
           </svg>
         </div>
         <div class="flow-node">
-          <div class="flow-node-icon">🧠 📹 🎙️</div>
-          <div class="flow-node-title">AI Engine</div>
-          <div class="flow-node-label">CV indexed · Questions generated · Emotion captured · Voice analyzed</div>
+          <div class="flow-node-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </div>
+          <div class="flow-node-title">Interview Engine</div>
+          <div class="flow-node-label">CV indexed · Questions generated · Face &amp; voice scored</div>
         </div>
         <div class="flow-arrow">
           <svg width="60" height="24" viewBox="0 0 60 24">
@@ -128,7 +160,9 @@
           </svg>
         </div>
         <div class="flow-node">
-          <div class="flow-node-icon">📊</div>
+          <div class="flow-node-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg>
+          </div>
           <div class="flow-node-title">Your Dashboard</div>
           <div class="flow-node-label">Results posted instantly</div>
           <div class="flow-node-badge">Score: 84/100 · Confident</div>
@@ -137,7 +171,11 @@
       <!-- INTEGRATION CARDS -->
       <div class="int-cards">
         <div class="int-card reveal">
-          <div class="int-card-header"><span class="int-card-icon">⚡</span><span class="int-card-title">Webhook</span>
+          <div class="int-card-header">
+            <span class="int-card-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h7M8 4l4 4-4 4"/><path d="M2 3v10"/></svg>
+            </span>
+            <span class="int-card-title">Webhook</span>
           </div>
           <div class="code-block">
             <span class="code-url">POST</span> <span class="code-str">https://api.neuralhire.com/v1/ingest</span><br>
@@ -146,21 +184,29 @@
             <span class="code-key">Content-Type:</span> <span class="code-dim">application/json</span>
           </div>
           <p class="int-card-body">Fire this from any form submit, ATS event, or job board integration.</p>
-          <a href="#" class="link-btn">View Webhook Docs →</a>
+          <a href="/signup" class="link-btn">Get API access →</a>
         </div>
         <div class="int-card reveal" style="transition-delay:.1s">
-          <div class="int-card-header"><span class="int-card-icon">📧</span><span class="int-card-title">Gmail
-              Sync</span></div>
+          <div class="int-card-header">
+            <span class="int-card-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/><path d="M5 9h3"/></svg>
+            </span>
+            <span class="int-card-title">Gmail Sync</span>
+          </div>
           <ul class="int-steps">
             <li><span class="n">01</span>Connect your recruitment inbox</li>
             <li><span class="n">02</span>Set a label (e.g. "New Applicant")</li>
             <li><span class="n">03</span>Every email triggers an interview automatically</li>
           </ul>
-          <a href="#" class="link-btn">Connect Gmail →</a>
+          <a href="/signin" class="link-btn">Connect Gmail →</a>
         </div>
         <div class="int-card reveal" style="transition-delay:.2s">
-          <div class="int-card-header"><span class="int-card-icon">🔌</span><span class="int-card-title">Embed
-              Form</span></div>
+          <div class="int-card-header">
+            <span class="int-card-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H4a1 1 0 00-1 1v2M10 3h2a1 1 0 011 1v2M6 13H4a1 1 0 01-1-1v-2M10 13h2a1 1 0 001-1v-2"/></svg>
+            </span>
+            <span class="int-card-title">Embed Form</span>
+          </div>
           <div class="code-block">
             <span class="code-dim">&lt;</span><span class="code-key">script</span> <span
               class="code-str">src</span><span class="code-dim">="neuralhire.com/embed.js"</span><br>
@@ -168,7 +214,7 @@
               class="code-url">YOUR_KEY</span><span class="code-dim">"&gt;&lt;/script&gt;</span>
           </div>
           <p class="int-card-body">Drop this on any careers page. Applicants fill in, we handle the rest.</p>
-          <a href="#" class="link-btn">Get Embed Code →</a>
+          <a href="/signin" class="link-btn">Open dashboard →</a>
         </div>
       </div>
     </div>
@@ -318,7 +364,7 @@
       <div class="price-card reveal" style="transition-delay:.2s">
         <div class="price-plan">Enterprise</div>
         <div class="price-amount">Custom</div>
-        <div class="price-limit">Unlimited interviews</div>
+        <div class="price-limit">1000 interviews / month</div>
         <ul class="price-features">
           <li>Everything in Growth</li>
           <li>Custom ATS integrations</li>
@@ -333,8 +379,8 @@
 
   <!-- ═══════════════ CTA BANNER ═══════════════ -->
   <section id="cta-banner">
-    <h2 class="cta-banner-h2 reveal">One API key. Your entire hiring pipeline, automated.</h2>
-    <p class="cta-banner-sub reveal">Join 200+ companies already interviewing on autopilot.</p>
+    <h2 class="cta-banner-h2 reveal">One API key. Structured interviews from every application.</h2>
+    <p class="cta-banner-sub reveal">Connect once — webhook, Gmail, or shareable apply form.</p>
     <div class="cta-banner-actions reveal">
       <a href="/signup" class="cta-primary">Get Your API Key →</a>
       <a href="#" class="cta-secondary">Read the Docs</a>
@@ -345,7 +391,7 @@
   <footer>
     <div class="footer-inner">
       <div class="footer-brand">
-        <div class="nav-logo"><span class="dot"></span>NeuralHire</div>
+        <a href="/" class="nav-logo"><span class="dot"></span>NeuralHire</a>
         <p>Emotion-aware AI interviews, fully automated. Integrate once, hire forever.</p>
       </div>
       <div class="footer-col">
@@ -383,7 +429,8 @@
     </div>
   </footer>
 
-  <script src="../static/js/landing.js"></script>
+  <script src="/static/js/landing.js"></script>
+  <script src="/static/js/theme.js"></script>
 </body>
 
 </html>
